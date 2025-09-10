@@ -1,0 +1,205 @@
+<ContentNavigationDrawer@BoxLayout>:
+    orientation: "vertical"
+    padding: "8dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "⚡ Power System App"
+        font_style: "H6"
+        size_hint_y: None
+        height: self.texture_size[1]
+
+    ScrollView:
+        MDList:
+            OneLineIconListItem:
+                text: "Open File"
+                on_press: app.open_file()
+                IconLeftWidget:
+                    icon: "folder-open"
+
+            OneLineIconListItem:
+                text: "Simulate"
+                on_press: app.simulate()
+                IconLeftWidget:
+                    icon: "play"
+
+            OneLineIconListItem:
+                text: "Phasor"
+                on_press: app.phasor()
+                IconLeftWidget:
+                    icon: "sine-wave"
+
+            OneLineIconListItem:
+                text: "LVRT"
+                on_press: app.lvrt()
+                IconLeftWidget:
+                    icon: "flash"
+
+            OneLineIconListItem:
+                text: "Info"
+                on_press: app.info()
+                IconLeftWidget:
+                    icon: "information"
+
+            # Components as square buttons list
+            TwoLineIconListItem:
+                text: "Components"
+                secondary_text: "Click to view components"
+                IconLeftWidget:
+                    icon: "view-grid"
+
+            MDBoxLayout:
+                orientation: "vertical"
+                spacing: "12dp"
+                padding: "12dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                # Center the buttons
+                MDRaisedButton:
+                    text: "Generator"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Generator")
+
+                MDRaisedButton:
+                    text: "BusBar"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("BusBar")
+
+                MDRaisedButton:
+                    text: "Transmission-Line"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Transmission-Line")
+
+                MDRaisedButton:
+                    text: "Load"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Load")
+
+                MDRaisedButton:
+                    text: "Transformer"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Transformer")
+
+                MDRaisedButton:
+                    text: "Wind-Generator"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Wind-Generator")
+
+                MDRaisedButton:
+                    text: "Solar-PV-Module"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Solar-PV-Module")
+
+                MDRaisedButton:
+                    text: "Fault"
+                    size_hint_x: 0.8
+                    pos_hint: {"center_x": 0.5}
+                    on_release: app.add_component("Fault")
+
+
+<RightDrawerContent@BoxLayout>:
+    orientation: "vertical"
+    padding: "8dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "📜 Logs & Commands"
+        font_style: "H6"
+        size_hint_y: None
+        height: self.texture_size[1]
+
+    ScrollView:
+        MDTextField:
+            id: command_area
+            text: "Command logs will appear here..."
+            multiline: True
+            readonly: True
+            size_hint_y: None
+            height: self.minimum_height
+
+
+MDScreen:
+
+    MDNavigationLayout:
+
+        ScreenManager:
+            MDScreen:
+                name: "main"
+
+                BoxLayout:
+                    orientation: "vertical"
+
+                    MDTopAppBar:
+                        title: "Power System Simulator"
+                        elevation: 4
+                        left_action_items: [["menu", lambda x: nav_drawer.set_state("toggle")]]
+                        right_action_items: [["menu-open", lambda x: right_drawer.set_state("toggle")]]
+
+                    # Main Canvas Area with Grid Background + Overlay
+                    RelativeLayout:
+                        id: canvas_area
+
+                        GridCanvas:
+                            id: grid
+                            size_hint: 1, 1
+                            pos_hint: {"x": 0, "y": 0}
+
+                        Scatter:
+                            id: canvas_scatter
+                            do_rotation: False
+                            do_translation: True
+                            do_scale: True
+                            scale: 1
+                            FloatLayout:
+                                id: canvas_overlay
+
+                                MDLabel:
+                                    text: "⚡ Tap + to add elements"
+                                    halign: "center"
+                                    pos_hint: {"center_x": 0.5, "center_y": 0.8}
+
+                                MDFloatingActionButton:
+                                    icon: "plus"
+                                    pos_hint: {"center_x": 0.9, "center_y": 0.1}
+                                    on_release: app.on_fab_click()
+
+                    # Bottom Panel (Results)
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        size_hint_y: 0.2
+                        padding: "4dp"
+                        md_bg_color: 0.95, 0.95, 0.95, 1
+
+                        MDLabel:
+                            text: "📊 Results"
+                            font_style: "Subtitle1"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                        ScrollView:
+                            MDTextField:
+                                id: results_area
+                                text: "Results will appear here..."
+                                multiline: True
+                                readonly: True
+                                size_hint_y: None
+                                height: self.minimum_height
+
+        # Left Drawer
+        MDNavigationDrawer:
+            id: nav_drawer
+            ContentNavigationDrawer:
+
+        # Right Drawer
+        MDNavigationDrawer:
+            id: right_drawer
+            anchor: "right"
+            RightDrawerContent:

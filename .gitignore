@@ -1,0 +1,14 @@
+# Buildozer build folder
+.buildozer/
+
+# Virtual environment
+.venv/
+
+# Ignore single KV file
+ui/ui.kv
+
+# Ignore WorkingCodes folder
+WorkingCodes/
+
+# Python cache
+__pycache__/
