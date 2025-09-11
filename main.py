@@ -30,14 +30,25 @@ class GridCanvas(Widget):
                     Ellipse(pos=(self.x + x, self.y + y), size=(r, r))
 
 
+
 from kivy.uix.image import Image
 from kivy.uix.behaviors import DragBehavior
+from kivy.uix.scatter import Scatter
+
+# Custom Scatter to allow edge touches for drawer opening
+class CanvasScatter(Scatter):
+    def on_touch_down(self, touch):
+        # Allow touches near left/right edge to pass through for drawer
+        margin = 48  # px
+        if touch.x < margin or touch.x > self.width - margin:
+            return False
+        return super().on_touch_down(touch)
 
 
 
 class DraggableComponent(DragBehavior, Image):
     def __init__(self, comp_name, app=None, **kwargs):
-        self._lines = [] 
+        self._lines = []
         super().__init__(**kwargs)
         self.comp_name = comp_name
         self.source = f"assets/{comp_name.lower().replace('-', '_')}.png"
@@ -47,9 +58,8 @@ class DraggableComponent(DragBehavior, Image):
         self.drag_timeout = 1000000
         self.drag_distance = 1
         self.app = app
-        self.bind(on_touch_down=self.on_touch_down)
 
-    def on_touch_down(self, instance, touch):
+    def on_touch_down(self, touch):
         if self.collide_point(*touch.pos):
             if self.app and self.app.connection_mode:
                 self.app.select_for_connection(self)
@@ -93,15 +103,20 @@ class MainApp(MDApp):
         self.connection_mode = False
         self.connection_selection = []
         self.components = []
+        self.generator_count = 0
         return Builder.load_file("ui/screens.kv")
 
+    # def get_canvas_overlay(self):
+    #     scatter = self.root.ids.get('canvas_scatter', None)
+    #     if scatter:
+    #         for child in scatter.children:
+    #             if hasattr(child, 'ids') and 'canvas_overlay' in child.ids:
+    #                 return child.ids['canvas_overlay']
+    #     return None
+
     def get_canvas_overlay(self):
-        scatter = self.root.ids.get('canvas_scatter', None)
-        if scatter:
-            for child in scatter.children:
-                if hasattr(child, 'ids') and 'canvas_overlay' in child.ids:
-                    return child.ids['canvas_overlay']
-        return None
+        return self.root.ids.canvas_overlay    # updated
+
 
     def on_fab_click(self):
         label = Label(text="🚌 Bus", pos=(100, 100))
@@ -133,10 +148,25 @@ class MainApp(MDApp):
             self.connection_selection = []
             self.log_command("Select two components to connect with Transmission Line.")
         else:
+            # For Generator, increment count and add numeric id
+            if comp_name == "Generator":
+                self.generator_count += 1
+                display_name = f"Generator {self.generator_count}"
+            else:
+                display_name = comp_name
             comp_icon = DraggableComponent(comp_name, app=self)
+            comp_icon.display_name = display_name
             overlay = self.get_canvas_overlay()
             if overlay:
                 overlay.add_widget(comp_icon)
+                # Add label for numeric id if Generator
+                if comp_name == "Generator":
+                    from kivy.uix.label import Label
+                    label = Label(text=display_name, size_hint=(None, None), size=(70, 20), pos=(comp_icon.x, comp_icon.y - 20), color=(0,0,0,1))
+                    comp_icon.add_widget(label)
+                print("Adding component at:", comp_icon.pos)
+            else:
+                print("ERROR: canvas_overlay not found")
             self.components.append(comp_icon)
 
     def select_for_connection(self, comp):
@@ -171,7 +201,6 @@ class MainApp(MDApp):
 
 if __name__ == "__main__":
     MainApp().run()
-
 
 
 

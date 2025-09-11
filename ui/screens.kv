@@ -152,24 +152,17 @@ MDScreen:
                             size_hint: 1, 1
                             pos_hint: {"x": 0, "y": 0}
 
-                        Scatter:
+                        CanvasScatter:
                             id: canvas_scatter
                             do_rotation: False
                             do_translation: True
                             do_scale: True
+                            auto_bring_to_front: False
                             scale: 1
                             FloatLayout:
                                 id: canvas_overlay
 
-                                MDLabel:
-                                    text: "⚡ Tap + to add elements"
-                                    halign: "center"
-                                    pos_hint: {"center_x": 0.5, "center_y": 0.8}
-
-                                MDFloatingActionButton:
-                                    icon: "plus"
-                                    pos_hint: {"center_x": 0.9, "center_y": 0.1}
-                                    on_release: app.on_fab_click()
+                                # Removed tap to add label and plus icon
 
                     # Bottom Panel (Results)
                     MDBoxLayout:
