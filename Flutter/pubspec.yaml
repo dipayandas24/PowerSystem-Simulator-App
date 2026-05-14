@@ -1,0 +1,60 @@
+name: vidyutik_urja_prabaha
+description: Power System Load Flow and Fault Analysis Application
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  provider: ^6.4.0
+  riverpod: ^2.4.0
+  riverpod_generator: ^2.3.0
+
+  # HTTP & Networking
+  dio: ^5.3.0
+  
+  # UI & Navigation
+  go_router: ^12.0.0
+  google_fonts: ^6.1.0
+  
+  # Custom Drawing
+  flutter_custom_paint: ^1.0.0
+  
+  # Utils
+  intl: ^0.19.0
+  uuid: ^4.0.0
+  json_serializable: ^6.7.0
+  
+  # File handling
+  file_picker: ^6.1.0
+  path_provider: ^2.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.0
+  riverpod_generator: ^2.3.0
+  json_serializable: ^6.7.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/
+    - assets/icons/
+    - assets/images/
+  
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

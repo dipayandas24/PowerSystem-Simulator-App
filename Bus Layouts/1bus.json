@@ -1,0 +1,84 @@
+{
+  "components": [
+    {
+      "id": 1,
+      "name": "Generator",
+      "x": 83.0,
+      "y": 275.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "BusBar",
+      "x": 211.0,
+      "y": 246.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Transmission-Line",
+      "x": 141.0,
+      "y": 403.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Load",
+      "x": 322.0,
+      "y": 344.0,
+      "params": {}
+    }
+  ],
+  "connections": [
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 1
+      },
+      "end": {
+        "type": "Generator",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "Generator",
+        "id": 1
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 1
+      },
+      "end": {
+        "type": "Load",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 1
+      },
+      "end": {
+        "type": "Load",
+        "id": 1
+      }
+    }
+  ],
+  "component_counters": {
+    "Generator": 1,
+    "BusBar": 1,
+    "Transmission-Line": 1,
+    "Load": 1,
+    "Transformer": 0,
+    "Wind-Generator": 0,
+    "Solar-PV-Module": 0,
+    "Fault": 0
+  }
+}

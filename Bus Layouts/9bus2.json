@@ -1,0 +1,492 @@
+{
+  "components": [
+    {
+      "id": 1,
+      "name": "Generator",
+      "x": 112.0,
+      "y": 39.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "BusBar",
+      "x": 112.0,
+      "y": 106.0,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "name": "BusBar",
+      "x": 394.0,
+      "y": 406.0,
+      "params": {}
+    },
+    {
+      "id": 3,
+      "name": "BusBar",
+      "x": 108.0,
+      "y": 555.0,
+      "params": {}
+    },
+    {
+      "id": 4,
+      "name": "BusBar",
+      "x": 111.0,
+      "y": 218.0,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "name": "Transmission-Line",
+      "x": 111.0,
+      "y": 273.0,
+      "params": {}
+    },
+    {
+      "id": 5,
+      "name": "BusBar",
+      "x": 110.0,
+      "y": 344.0,
+      "params": {}
+    },
+    {
+      "id": 3,
+      "name": "Transmission-Line",
+      "x": 111.0,
+      "y": 151.0,
+      "params": {}
+    },
+    {
+      "id": 4,
+      "name": "Transmission-Line",
+      "x": 113.0,
+      "y": 386.0,
+      "params": {}
+    },
+    {
+      "id": 7,
+      "name": "BusBar",
+      "x": 110.0,
+      "y": 443.0,
+      "params": {}
+    },
+    {
+      "id": 5,
+      "name": "Transmission-Line",
+      "x": 110.0,
+      "y": 486.0,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "name": "Generator",
+      "x": 40.0,
+      "y": 645.0,
+      "params": {}
+    },
+    {
+      "id": 3,
+      "name": "Load",
+      "x": 30.0,
+      "y": 92.0,
+      "params": {}
+    },
+    {
+      "id": 4,
+      "name": "Load",
+      "x": 29.0,
+      "y": 214.0,
+      "params": {}
+    },
+    {
+      "id": 6,
+      "name": "Load",
+      "x": 31.0,
+      "y": 353.0,
+      "params": {}
+    },
+    {
+      "id": 7,
+      "name": "Transmission-Line",
+      "x": 167.0,
+      "y": 625.0,
+      "params": {}
+    },
+    {
+      "id": 8,
+      "name": "BusBar",
+      "x": 238.0,
+      "y": 570.0,
+      "params": {}
+    },
+    {
+      "id": 8,
+      "name": "Transmission-Line",
+      "x": 237.0,
+      "y": 493.0,
+      "params": {}
+    },
+    {
+      "id": 9,
+      "name": "BusBar",
+      "x": 277.0,
+      "y": 404.0,
+      "params": {}
+    },
+    {
+      "id": 9,
+      "name": "Transmission-Line",
+      "x": 339.0,
+      "y": 475.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Wind-Generator",
+      "x": 393.0,
+      "y": 326.0,
+      "params": {}
+    },
+    {
+      "id": 7,
+      "name": "Load",
+      "x": 303.0,
+      "y": 658.0,
+      "params": {}
+    },
+    {
+      "id": 8,
+      "name": "Load",
+      "x": 345.0,
+      "y": 594.0,
+      "params": {}
+    },
+    {
+      "id": 10,
+      "name": "Transmission-Line",
+      "x": 225.0,
+      "y": 90.0,
+      "params": {}
+    },
+    {
+      "id": 10,
+      "name": "BusBar",
+      "x": 346.0,
+      "y": 89.0,
+      "params": {}
+    },
+    {
+      "id": 11,
+      "name": "Transmission-Line",
+      "x": 278.0,
+      "y": 219.0,
+      "params": {}
+    },
+    {
+      "id": 10,
+      "name": "Load",
+      "x": 389.0,
+      "y": 206.0,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Fault",
+      "x": 373.0,
+      "y": 651.0,
+      "params": {}
+    }
+  ],
+  "connections": [
+    {
+      "start": {
+        "type": "Generator",
+        "id": 1
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 1
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 3
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 3
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 4
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 4
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 2
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 2
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 5
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 4
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 5
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 7
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 4
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 5
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 7
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 3
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 5
+      }
+    },
+    {
+      "start": {
+        "type": "Generator",
+        "id": 2
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 3
+      }
+    },
+    {
+      "start": {
+        "type": "Load",
+        "id": 3
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 4
+      }
+    },
+    {
+      "start": {
+        "type": "Load",
+        "id": 4
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 5
+      }
+    },
+    {
+      "start": {
+        "type": "Load",
+        "id": 6
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 7
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 7
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 7
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 8
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 7
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 8
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 8
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 9
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 8
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 9
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 9
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 9
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 2
+      }
+    },
+    {
+      "start": {
+        "type": "Wind-Generator",
+        "id": 1
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 2
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 8
+      },
+      "end": {
+        "type": "Load",
+        "id": 7
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 9
+      },
+      "end": {
+        "type": "Load",
+        "id": 8
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 4
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 10
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 10
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 10
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 11
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 10
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 11
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 9
+      }
+    },
+    {
+      "start": {
+        "type": "Load",
+        "id": 10
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 10
+      }
+    },
+    {
+      "start": {
+        "type": "Fault",
+        "id": 1
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 2
+      }
+    }
+  ],
+  "component_counters": {
+    "Generator": 2,
+    "BusBar": 10,
+    "Transmission-Line": 11,
+    "Load": 10,
+    "Transformer": 0,
+    "Wind-Generator": 1,
+    "Solar-PV-Module": 0,
+    "Fault": 1
+  }
+}

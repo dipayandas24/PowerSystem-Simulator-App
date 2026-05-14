@@ -1,0 +1,169 @@
+{
+  "components": [
+    {
+      "id": 1,
+      "name": "Generator",
+      "x": 207.4,
+      "y": 86.59999999999991,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "BusBar",
+      "x": 206.2,
+      "y": 203.39999999999995,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "name": "BusBar",
+      "x": 327.6,
+      "y": 437.6,
+      "params": {}
+    },
+    {
+      "id": 3,
+      "name": "BusBar",
+      "x": 91.99999999999994,
+      "y": 441.3,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Transmission-Line",
+      "x": 328.0,
+      "y": 290.9,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "name": "Transmission-Line",
+      "x": 91.99999999999994,
+      "y": 290.9,
+      "params": {}
+    },
+    {
+      "id": 3,
+      "name": "Transmission-Line",
+      "x": 211.0,
+      "y": 485.30000000000007,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Load",
+      "x": 363.29999999999995,
+      "y": 565.6000000000001,
+      "params": {}
+    },
+    {
+      "id": 1,
+      "name": "Wind-Generator",
+      "x": 66.69999999999999,
+      "y": 565.9,
+      "params": {}
+    }
+  ],
+  "connections": [
+    {
+      "start": {
+        "type": "Generator",
+        "id": 1
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 1
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 1
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 2
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 2
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 3
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 3
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 3
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 3
+      },
+      "end": {
+        "type": "Transmission-Line",
+        "id": 2
+      }
+    },
+    {
+      "start": {
+        "type": "Transmission-Line",
+        "id": 2
+      },
+      "end": {
+        "type": "BusBar",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 3
+      },
+      "end": {
+        "type": "Wind-Generator",
+        "id": 1
+      }
+    },
+    {
+      "start": {
+        "type": "BusBar",
+        "id": 2
+      },
+      "end": {
+        "type": "Load",
+        "id": 1
+      }
+    }
+  ],
+  "component_counters": {
+    "Generator": 2,
+    "BusBar": 3,
+    "Transmission-Line": 3,
+    "Load": 1,
+    "Transformer": 0,
+    "Wind-Generator": 1,
+    "Solar-PV-Module": 0,
+    "Fault": 0
+  }
+}

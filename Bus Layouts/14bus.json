@@ -1,0 +1,144 @@
+{
+  "components": [
+    {"id":1,"name":"Generator","x":285,"y":43,"params":{}},
+    {"id":2,"name":"Generator","x":174,"y":137,"params":{}},
+    {"id":3,"name":"Generator","x":65,"y":137,"params":{}},
+    {"id":4,"name":"Generator","x":677,"y":165,"params":{}},
+    {"id":5,"name":"Generator","x":170,"y":570,"params":{}},
+
+    {"id":1,"name":"BusBar","x":285,"y":108,"params":{}},
+    {"id":2,"name":"BusBar","x":286,"y":198,"params":{}},
+    {"id":3,"name":"BusBar","x":64,"y":196,"params":{}},
+    {"id":4,"name":"BusBar","x":285,"y":312,"params":{}},
+    {"id":5,"name":"BusBar","x":464,"y":108,"params":{}},
+    {"id":6,"name":"BusBar","x":773,"y":108,"params":{}},
+    {"id":7,"name":"BusBar","x":284,"y":468,"params":{}},
+    {"id":8,"name":"BusBar","x":284,"y":570,"params":{}},
+    {"id":9,"name":"BusBar","x":584,"y":314,"params":{}},
+    {"id":10,"name":"BusBar","x":585,"y":221,"params":{}},
+    {"id":11,"name":"BusBar","x":773,"y":222,"params":{}},
+    {"id":12,"name":"BusBar","x":773,"y":20,"params":{}},
+    {"id":13,"name":"BusBar","x":952,"y":109,"params":{}},
+    {"id":14,"name":"BusBar","x":953,"y":222,"params":{}},
+
+    {"id":1,"name":"Transmission-Line","x":285,"y":154,"params":{}},
+    {"id":2,"name":"Transmission-Line","x":375,"y":108,"params":{}},
+    {"id":3,"name":"Transmission-Line","x":172,"y":198,"params":{}},
+    {"id":4,"name":"Transmission-Line","x":285,"y":264,"params":{}},
+    {"id":5,"name":"Transmission-Line","x":463,"y":198,"params":{}},
+    {"id":6,"name":"Transmission-Line","x":63,"y":312,"params":{}},
+    {"id":7,"name":"Transmission-Line","x":382,"y":229,"params":{}},
+    {"id":8,"name":"Transmission-Line","x":284,"y":361,"params":{}},
+    {"id":9,"name":"Transmission-Line","x":377,"y":313,"params":{}},
+    {"id":10,"name":"Transmission-Line","x":569,"y":108,"params":{}},
+    {"id":11,"name":"Transmission-Line","x":773,"y":168,"params":{}},
+    {"id":12,"name":"Transmission-Line","x":774,"y":63,"params":{}},
+    {"id":13,"name":"Transmission-Line","x":861,"y":110,"params":{}},
+    {"id":14,"name":"Transmission-Line","x":284,"y":517,"params":{}},
+    {"id":15,"name":"Transmission-Line","x":584,"y":469,"params":{}},
+    {"id":16,"name":"Transmission-Line","x":585,"y":268,"params":{}},
+    {"id":17,"name":"Transmission-Line","x":954,"y":315,"params":{}},
+    {"id":18,"name":"Transmission-Line","x":678,"y":222,"params":{}},
+    {"id":19,"name":"Transmission-Line","x":952,"y":20,"params":{}},
+    {"id":20,"name":"Transmission-Line","x":952,"y":165,"params":{}},
+
+    {"id":1,"name":"Load","x":172,"y":354,"params":{}},
+    {"id":2,"name":"Load","x":463,"y":45,"params":{}},
+    {"id":3,"name":"Load","x":171,"y":469,"params":{}},
+    {"id":4,"name":"Load","x":675,"y":370,"params":{}},
+    {"id":5,"name":"Load","x":584,"y":163,"params":{}},
+    {"id":6,"name":"Load","x":774,"y":276,"params":{}},
+    {"id":7,"name":"Load","x":675,"y":22,"params":{}},
+    {"id":8,"name":"Load","x":1034,"y":110,"params":{}},
+    {"id":9,"name":"Load","x":1034,"y":222,"params":{}}
+  ],
+
+  "connections": [
+    {"start":{"type":"Generator","id":1},"end":{"type":"BusBar","id":1}},
+    {"start":{"type":"Generator","id":2},"end":{"type":"BusBar","id":2}},
+    {"start":{"type":"Generator","id":3},"end":{"type":"BusBar","id":3}},
+    {"start":{"type":"Generator","id":4},"end":{"type":"BusBar","id":6}},
+    {"start":{"type":"Generator","id":5},"end":{"type":"BusBar","id":8}},
+
+    {"start":{"type":"BusBar","id":1},"end":{"type":"Transmission-Line","id":1}},
+    {"start":{"type":"Transmission-Line","id":1},"end":{"type":"BusBar","id":2}},
+
+    {"start":{"type":"BusBar","id":1},"end":{"type":"Transmission-Line","id":2}},
+    {"start":{"type":"Transmission-Line","id":2},"end":{"type":"BusBar","id":5}},
+
+    {"start":{"type":"BusBar","id":2},"end":{"type":"Transmission-Line","id":3}},
+    {"start":{"type":"Transmission-Line","id":3},"end":{"type":"BusBar","id":3}},
+
+    {"start":{"type":"BusBar","id":2},"end":{"type":"Transmission-Line","id":4}},
+    {"start":{"type":"Transmission-Line","id":4},"end":{"type":"BusBar","id":4}},
+
+    {"start":{"type":"BusBar","id":2},"end":{"type":"Transmission-Line","id":5}},
+    {"start":{"type":"Transmission-Line","id":5},"end":{"type":"BusBar","id":5}},
+
+    {"start":{"type":"BusBar","id":3},"end":{"type":"Transmission-Line","id":6}},
+    {"start":{"type":"Transmission-Line","id":6},"end":{"type":"BusBar","id":4}},
+
+    {"start":{"type":"BusBar","id":4},"end":{"type":"Transmission-Line","id":7}},
+    {"start":{"type":"Transmission-Line","id":7},"end":{"type":"BusBar","id":5}},
+
+    {"start":{"type":"BusBar","id":4},"end":{"type":"Transmission-Line","id":8}},
+    {"start":{"type":"Transmission-Line","id":8},"end":{"type":"BusBar","id":7}},
+
+    {"start":{"type":"BusBar","id":4},"end":{"type":"Transmission-Line","id":9}},
+    {"start":{"type":"Transmission-Line","id":9},"end":{"type":"BusBar","id":9}},
+
+    {"start":{"type":"BusBar","id":5},"end":{"type":"Transmission-Line","id":10}},
+    {"start":{"type":"Transmission-Line","id":10},"end":{"type":"BusBar","id":6}},
+
+    {"start":{"type":"BusBar","id":6},"end":{"type":"Transmission-Line","id":11}},
+    {"start":{"type":"Transmission-Line","id":11},"end":{"type":"BusBar","id":11}},
+
+    {"start":{"type":"BusBar","id":6},"end":{"type":"Transmission-Line","id":12}},
+    {"start":{"type":"Transmission-Line","id":12},"end":{"type":"BusBar","id":12}},
+
+    {"start":{"type":"BusBar","id":6},"end":{"type":"Transmission-Line","id":13}},
+    {"start":{"type":"Transmission-Line","id":13},"end":{"type":"BusBar","id":13}},
+
+    {"start":{"type":"BusBar","id":7},"end":{"type":"Transmission-Line","id":14}},
+    {"start":{"type":"Transmission-Line","id":14},"end":{"type":"BusBar","id":8}},
+
+    {"start":{"type":"BusBar","id":7},"end":{"type":"Transmission-Line","id":15}},
+    {"start":{"type":"Transmission-Line","id":15},"end":{"type":"BusBar","id":9}},
+
+    {"start":{"type":"BusBar","id":9},"end":{"type":"Transmission-Line","id":16}},
+    {"start":{"type":"Transmission-Line","id":16},"end":{"type":"BusBar","id":10}},
+
+    {"start":{"type":"BusBar","id":9},"end":{"type":"Transmission-Line","id":17}},
+    {"start":{"type":"Transmission-Line","id":17},"end":{"type":"BusBar","id":14}},
+
+    {"start":{"type":"BusBar","id":10},"end":{"type":"Transmission-Line","id":18}},
+    {"start":{"type":"Transmission-Line","id":18},"end":{"type":"BusBar","id":11}},
+
+    {"start":{"type":"BusBar","id":12},"end":{"type":"Transmission-Line","id":19}},
+    {"start":{"type":"Transmission-Line","id":19},"end":{"type":"BusBar","id":13}},
+
+    {"start":{"type":"BusBar","id":13},"end":{"type":"Transmission-Line","id":20}},
+    {"start":{"type":"Transmission-Line","id":20},"end":{"type":"BusBar","id":14}},
+
+    {"start":{"type":"Load","id":1},"end":{"type":"BusBar","id":4}},
+    {"start":{"type":"Load","id":2},"end":{"type":"BusBar","id":5}},
+    {"start":{"type":"Load","id":3},"end":{"type":"BusBar","id":7}},
+    {"start":{"type":"Load","id":4},"end":{"type":"BusBar","id":9}},
+    {"start":{"type":"Load","id":5},"end":{"type":"BusBar","id":10}},
+    {"start":{"type":"Load","id":6},"end":{"type":"BusBar","id":11}},
+    {"start":{"type":"Load","id":7},"end":{"type":"BusBar","id":12}},
+    {"start":{"type":"Load","id":8},"end":{"type":"BusBar","id":13}},
+    {"start":{"type":"Load","id":9},"end":{"type":"BusBar","id":14}}
+  ],
+
+  "component_counters": {
+    "Generator": 5,
+    "BusBar": 14,
+    "Transmission-Line": 20,
+    "Load": 9,
+    "Transformer": 0,
+    "Wind-Generator": 0,
+    "Solar-PV-Module": 0,
+    "Fault": 0
+  }
+}

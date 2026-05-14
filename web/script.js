@@ -1,0 +1,1 @@
+console.log("Web frontend for Power System App loaded.");
