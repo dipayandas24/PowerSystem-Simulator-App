@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/constants.dart';
+import '../../../domain/entities/power_component.dart';
+import '../../providers/app_state_provider.dart';
+import '../../providers/ui_state_provider.dart';
+
+class LeftDrawerWidget extends ConsumerWidget {
+  const LeftDrawerWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uiState = ref.watch(uiStateProvider);
+    final leftOffset = uiState.leftDrawerOpen
+        ? 0.0
+        : -AppConstants.drawerWidth;
+
+    return AnimatedPositioned(
+      left: leftOffset,
+      top: 0,
+      bottom: 0,
+      duration: AppConstants.drawerAnimationDuration,
+      child: Container(
+        width: AppConstants.drawerWidth,
+        color: AppTheme.surfaceContainer,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Scrollable content area
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Title
+                    Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Text(
+                        'Menu',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: AppTheme.onSurfaceColor,
+                            ),
+                      ),
+                    ),
+
+                    // Menu Buttons
+                    // Menu Buttons
+                    _MenuButton(
+                      label: 'Save Layout',
+                      icon: Icons.save_rounded,
+                      onPressed: () {},
+                    ),
+                    _MenuButton(
+                      label: 'Load Layout',
+                      icon: Icons.folder_open_rounded,
+                      onPressed: () {},
+                    ),
+                    _MenuButton(
+                      label: 'Simulate',
+                      icon: Icons.play_circle_outline_rounded,
+                      onPressed: () {},
+                    ),
+                    _MenuButton(
+                      label: 'Phasor',
+                      icon: Icons.multiline_chart_rounded,
+                      onPressed: () {},
+                    ),
+                    _MenuButton(
+                      label: 'LVRT',
+                      icon: Icons.electric_bolt_rounded,
+                      onPressed: () {},
+                    ),
+                    _MenuButton(
+                      label: 'Info',
+                      icon: Icons.info_outline_rounded,
+                      onPressed: () {},
+                    ),
+
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(
+                        'Components',
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelMedium
+                            ?.copyWith(fontSize: 11, color: AppTheme.inverseOnSurfaceColor),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(
+                        'Add Components',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppTheme.onSurfaceColor,
+                            ),
+                      ),
+                    ),
+
+                    // Component Buttons
+                    _ComponentButton(
+                      label: 'Generator',
+                      onPressed: () {
+                        _addComponent(ref, 'Generator', AppTheme.generatorColor);
+                      },
+                    ),
+                    _ComponentButton(
+                      label: 'BusBar',
+                      onPressed: () {
+                        _addComponent(ref, 'BusBar', AppTheme.busbarColor);
+                      },
+                    ),
+                    _ComponentButton(
+                      label: 'Transmission-Line',
+                      onPressed: () {
+                        _addComponent(
+                            ref, 'Transmission-Line', AppTheme.transmissionLineColor);
+                      },
+                    ),
+                    _ComponentButton(
+                      label: 'Load',
+                      onPressed: () {
+                        _addComponent(ref, 'Load', AppTheme.loadColor);
+                      },
+                    ),
+                    _ComponentButton(
+                      label: 'Wind-Generator',
+                      onPressed: () {
+                        _addComponent(ref, 'Wind-Generator', AppTheme.windGeneratorColor);
+                      },
+                    ),
+                    _ComponentButton(
+                      label: 'Fault',
+                      onPressed: () {
+                        _addComponent(ref, 'Fault', AppTheme.faultColor);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Close Button (always at bottom)
+            Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    ref.read(uiStateProvider.notifier).toggleLeftDrawer();
+                  },
+                  child: const Text('⟲ Close'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _addComponent(
+    WidgetRef ref,
+    String type,
+    Color color,
+  ) {
+    final appState = ref.read(appStateProvider);
+    final newId = appState.globalComponentId + 1;
+    final typeCounter = (appState.componentCounters[type] ?? 0) + 1;
+
+    late PowerComponent component;
+    final position = const Offset(150, 250);
+
+    switch (type) {
+      case 'Generator':
+        component = Generator(
+          id: newId,
+          name: 'Generator $typeCounter',
+          position: position,
+        );
+        break;
+      case 'BusBar':
+        component = BusBar(
+          id: newId,
+          name: 'BusBar $typeCounter',
+          position: position,
+        );
+        break;
+      case 'Transmission-Line':
+        component = TransmissionLine(
+          id: newId,
+          name: 'Transmission-Line $typeCounter',
+          position: position,
+        );
+        break;
+      case 'Load':
+        component = Load(
+          id: newId,
+          name: 'Load $typeCounter',
+          position: position,
+        );
+        break;
+      case 'Wind-Generator':
+        component = WindGenerator(
+          id: newId,
+          name: 'Wind-Generator $typeCounter',
+          position: position,
+        );
+        break;
+      case 'Fault':
+        component = Fault(
+          id: newId,
+          name: 'Fault $typeCounter',
+          position: position,
+        );
+        break;
+      default:
+        return;
+    }
+
+    ref.read(appStateProvider.notifier).addComponent(component);
+    ref
+        .read(uiStateProvider.notifier)
+        .updateStatus('Added ${component.displayName}');
+  }
+}
+
+class _MenuButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const _MenuButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: AppTheme.primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppTheme.primaryColor,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComponentButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _ComponentButton({
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5.0),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppTheme.inverseOnSurfaceColor,
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+}
