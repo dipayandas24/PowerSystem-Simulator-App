@@ -4,6 +4,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/constants.dart';
 import '../../providers/ui_state_provider.dart';
 
+import '../../../simulation/circuit_handler.dart';
+import '../../../simulation/ybus_builder.dart';
+import '../../../simulation/newton_raphson.dart';
+import '../../providers/app_state_provider.dart';
+
+import '../../providers/output_provider.dart';
+import '../../../simulation/results_formatter.dart';
+
 class RightDrawerWidget extends ConsumerStatefulWidget {
   const RightDrawerWidget({Key? key}) : super(key: key);
 
@@ -96,7 +104,89 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                             _ActionButton(
                               label: 'Run LF',
                               isSecondary: true,
-                              onPressed: () {},
+                              onPressed: () {
+                                final appState = ref.read(appStateProvider);
+
+                                final method =
+                                    _selectedValues['loadFlowMethod'];
+
+                                if (method == 'Newton-Raphson LF') {
+                                  try {
+                                    final circuit = CircuitHandler(
+                                      components: appState.components,
+                                      connections: appState.connections,
+                                    );
+
+                                    final buses =
+                                        circuit.extractBuses();
+
+                                    final branches =
+                                        circuit.extractBranches();
+
+                                    final network =
+                                        circuit.getBusData();
+
+                                    final yBus = YBusBuilder(
+                                      buses: buses,
+                                      branches: branches,
+                                    ).build();
+
+                                    final result =
+                                        NewtonRaphson.solve(
+                                      yBus: yBus,
+                                      network: network,
+                                    );
+
+                                    final output =
+                                        ref.read(outputProvider.notifier);
+
+                                    final lines =
+                                        ResultsFormatter.formatLoadFlowResult(
+                                      result: result,
+                                      network: network,
+                                      buses: buses,
+                                      yBus: yBus,
+                                      componentCount:
+                                          appState.components.length,
+                                      connectionCount:
+                                          appState.connections.length,
+                                    );
+
+                                    output.clear();
+                                    output.addAll(lines);
+
+                                    if (!ref
+                                        .read(uiStateProvider)
+                                        .outputPaneOpen) {
+                                      ref
+                                          .read(uiStateProvider.notifier)
+                                          .toggleOutputPane();
+                                    }
+
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Load Flow Completed',
+                                        ),
+                                      ),
+                                    );
+                                  } catch (e) {
+                                    debugPrint(
+                                      'Load Flow Error: $e',
+                                    );
+
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'LF Failed: $e',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
                             ),
                           ],
                         ),

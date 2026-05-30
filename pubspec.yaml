@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  complex: ^0.8.0  
+  scidart: ^0.0.2-dev.12
+
   # State Management
   riverpod: ^2.4.0
   flutter_riverpod: ^2.4.0

@@ -24,16 +24,37 @@ class _ParameterEditorState extends ConsumerState<ParameterEditor> {
   late Map<String, dynamic> _parameters;
 
   @override
-  void initState() {
+    void initState() {
     super.initState();
+
     _parameters = _getDefaultParameters(widget.component);
-    _controllers = {};
-    
-    _parameters.forEach((key, value) {
-      if (value is! bool && value is! List) {
-        _controllers[key] = TextEditingController(text: value.toString());
+
+    // Load previously saved values
+    widget.component.params.forEach((key, value) {
+      if (_parameters.containsKey(key)) {
+        if (_parameters[key] is bool) {
+          _parameters[key] = value.toString().toLowerCase() == 'true';
+        } else {
+          _parameters[key] = value;
+        }
       }
     });
+
+    // print('LOADED PARAMS: ${widget.component.params}');
+    // print('CURRENT PARAMETERS: $_parameters');
+
+    _controllers = {};
+
+    _parameters.forEach((key, value) {
+      if (value is! bool &&
+          value is! List &&
+          key != 'Mode Selection') {
+        _controllers[key] =
+            TextEditingController(text: value.toString());
+      }
+    });
+
+    // print(_controllers.keys);
   }
 
   @override
@@ -86,18 +107,17 @@ class _ParameterEditorState extends ConsumerState<ParameterEditor> {
   }
 
   void _modifyValues() {
-    Map<String, dynamic> modifiedParams = {};
-    
-    _controllers.forEach((key, controller) {
-      modifiedParams[key] = controller.text;
-    });
+    final modifiedParams = <String, dynamic>{};
 
     _parameters.forEach((key, value) {
-      if (value is bool) {
+      if (_controllers.containsKey(key)) {
+        modifiedParams[key] = _controllers[key]!.text;
+      } else {
         modifiedParams[key] = value;
       }
     });
-
+    
+    print('SAVING: $modifiedParams');
     ref.read(appStateProvider.notifier).updateComponentParams(
       widget.component.id,
       modifiedParams,
@@ -289,23 +309,29 @@ class _ParameterEditorState extends ConsumerState<ParameterEditor> {
                 const SizedBox(height: 8),
                 RadioListTile<String>(
                   dense: true,
-                  title: const Text('PV Mode', style: TextStyle(fontSize: 12, color: Colors.black)),
+                  title: const Text(
+                    'PV Mode',
+                    style: TextStyle(fontSize: 12, color: Colors.black),
+                  ),
                   value: 'PV Mode',
-                  groupValue: _parameters[key],
+                  groupValue: _parameters['Mode Selection'] as String?,
                   onChanged: (val) {
                     setState(() {
-                      _parameters[key] = val;
+                      _parameters['Mode Selection'] = val ?? 'PV Mode';
                     });
                   },
                 ),
                 RadioListTile<String>(
                   dense: true,
-                  title: const Text('PQ Mode', style: TextStyle(fontSize: 12, color: Colors.black)),
+                  title: const Text(
+                    'PQ Mode',
+                    style: TextStyle(fontSize: 12, color: Colors.black),
+                  ),
                   value: 'PQ Mode',
-                  groupValue: _parameters[key],
+                  groupValue: _parameters['Mode Selection'] as String?,
                   onChanged: (val) {
                     setState(() {
-                      _parameters[key] = val;
+                      _parameters['Mode Selection'] = val ?? 'PQ Mode';
                     });
                   },
                 ),

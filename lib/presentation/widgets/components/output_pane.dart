@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/constants.dart';
 import '../../providers/ui_state_provider.dart';
+import '../../providers/output_provider.dart';
 
 class OutputPane extends ConsumerWidget {
-  final List<String> outputMessages;
-
+  
   const OutputPane({
     Key? key,
-    this.outputMessages = const [],
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final uiState = ref.watch(uiStateProvider);
+    final outputMessages = ref.watch(outputProvider);
 
     return AnimatedPositioned(
       bottom: uiState.outputPaneOpen ? 0 : -AppConstants.outputPaneHeight,

@@ -6,6 +6,10 @@ import '../../../domain/entities/power_component.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/ui_state_provider.dart';
 
+import '../../../simulation/circuit_handler.dart';
+import '../../providers/app_state_provider.dart';
+import '../../../simulation/ybus_builder.dart';
+
 class LeftDrawerWidget extends ConsumerWidget {
   const LeftDrawerWidget({Key? key}) : super(key: key);
 
@@ -60,7 +64,41 @@ class LeftDrawerWidget extends ConsumerWidget {
                     _MenuButton(
                       label: 'Simulate',
                       icon: Icons.play_circle_outline_rounded,
-                      onPressed: () {},
+                      onPressed: () {
+                        final appState = ref.read(appStateProvider);
+
+                        final circuit = CircuitHandler(
+                          components: appState.components,
+                          connections: appState.connections,
+                        );
+
+                        final buses = circuit.extractBuses();
+                        final branches = circuit.extractBranches();
+                        final network = circuit.getBusData();
+
+                        final yBus = YBusBuilder(
+                          buses: buses,
+                          branches: branches,
+                        ).build();
+
+                        print('BUSES: $buses');
+                        print('BRANCHES: $branches');
+
+                        print('BUS COUNT: ${network.busCount}');
+                        print('V: ${network.voltage}');
+                        print('THETA: ${network.theta}');
+                        print('P: ${network.activePower}');
+                        print('Q: ${network.reactivePower}');
+                        print('SLACK: ${network.slackBuses}');
+                        print('PV: ${network.pvBuses}');
+                        print('PQ: ${network.pqBuses}');
+
+                        print('YBUS:');
+
+                        for (final row in yBus) {
+                          print(row);
+                        }
+                      },
                     ),
                     _MenuButton(
                       label: 'Phasor',

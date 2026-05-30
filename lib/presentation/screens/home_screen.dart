@@ -45,9 +45,7 @@ class HomeScreen extends ConsumerWidget {
                   const RightDrawerWidget(),
 
                   // Output pane (overlay at bottom)
-                  OutputPane(
-                    outputMessages: simState.outputMessages,
-                  ),
+                  const OutputPane(),
                 ],
               ),
             ),
