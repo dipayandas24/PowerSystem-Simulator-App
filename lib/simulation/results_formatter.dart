@@ -162,4 +162,26 @@ class ResultsFormatter {
       '=========================================',
     ];
   }
+
+  static List<String> formatFaultAnalysisFailure(
+    List<String> messages,
+  ) {
+    final lines = <String>[];
+
+    lines.add('=========================================');
+    lines.add('');
+    lines.add('Fault Analysis Failed');
+    lines.add('');
+    lines.add('=========================================');
+    lines.add('');
+
+    for (final msg in messages) {
+      lines.add(msg);
+    }
+
+    lines.add('');
+    lines.add('=========================================');
+
+    return lines;
+  }
 }

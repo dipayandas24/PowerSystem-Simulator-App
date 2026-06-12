@@ -37,7 +37,6 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
     _selectedValues = {
       'loadFlowMethod': 'Newton-Raphson LF',
       'faultType': 'LLL Fault',
-      'faultBus': 'Bus 1',
       'contingencyMode': 'Off',
     };
   }
@@ -243,19 +242,6 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _DropdownField(
-                              label: 'Fault Bus',
-                              value: _selectedValues['faultBus'] ??
-                                  'Bus 1',
-                              items: _getFaultBusOptions(
-                                  ref.read(appStateProvider)),
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedValues['faultBus'] =
-                                      value ?? 'Bus 1';
-                                });
-                              },
-                            ),
                             const SizedBox(height: 12),
                             _DropdownField(
                               label: 'Fault Type',
@@ -268,6 +254,8 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                 'LLG Fault',
                                 'LLL Fault',
                                 'LLLG Fault',
+                                'One Phase Open',
+                                'Two Phase Open',
                               ],
                               onChanged: (value) {
                                 setState(() {
@@ -416,7 +404,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
         final output = ref.read(outputProvider.notifier);
         output.clear();
         output.add(
-            '❌ Load Flow did not converge. Cannot run fault analysis.');
+            'Load Flow did not converge. Cannot run fault analysis.');
 
         if (!ref.read(uiStateProvider).outputPaneOpen) {
           ref.read(uiStateProvider.notifier).toggleOutputPane();
@@ -425,22 +413,150 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
       }
 
       // Parse fault bus
-      final faultBusStr = _selectedValues['faultBus'] ?? 'Bus 1';
-      final faultBusNum =
-          int.parse(faultBusStr.replaceAll('Bus ', '')) - 1;
+      // Detect fault component
+      final faultComponents = appState.components
+          .where((c) => c.type == 'Fault')
+          .toList();
 
-      if (faultBusNum < 0 || faultBusNum >= buses.length) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid fault bus selected')),
+      if (faultComponents.isEmpty) {
+        final output =
+            ref.read(outputProvider.notifier);
+
+        output.clear();
+
+       output.clear();
+
+        output.addAll(
+          ResultsFormatter
+              .formatFaultAnalysisFailure([
+            'No Fault component found on canvas.',
+            '',
+            'Place a Fault component and',
+            'connect it to a BusBar.',
+          ]),
         );
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier)
+              .toggleOutputPane();
+        }
+
         return;
       }
 
-      // Get fault impedance from fault component
-      final faultComponent = appState.components.firstWhere(
-        (c) => c.type == 'Fault',
-        orElse: () => null as dynamic,
+      if (faultComponents.length > 1) {
+        final output =
+            ref.read(outputProvider.notifier);
+
+        output.clear();
+
+        output.clear();
+
+        output.addAll(
+          ResultsFormatter
+              .formatFaultAnalysisFailure([
+            'Fault Analysis is not supported now',
+            'when multiple Fault components are present.',
+          ]),
+        );
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier)
+              .toggleOutputPane();
+        }
+
+        return;
+      }
+
+      final faultComponent =
+          faultComponents.first;
+
+      final faultConnections =
+          appState.connections.where(
+        (conn) =>
+            conn.startComponentId ==
+                faultComponent.id ||
+            conn.endComponentId ==
+                faultComponent.id,
+      ).toList();
+
+      if (faultConnections.isEmpty) {
+        final output =
+            ref.read(outputProvider.notifier);
+
+        output.clear();
+
+        output.clear();
+
+        output.addAll(
+          ResultsFormatter
+              .formatFaultAnalysisFailure([
+            'Fault component is not connected',
+            'to any BusBar.',
+            '',
+            'Connect the Fault component',
+            'to a BusBar and retry.',
+          ]),
+        );
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier)
+              .toggleOutputPane();
+        }
+
+        return;
+      }
+
+      final connectedComponentId =
+          faultConnections.first.startComponentId ==
+                  faultComponent.id
+              ? faultConnections.first.endComponentId
+              : faultConnections.first.startComponentId;
+
+      // debugPrint(
+      //   'Connected Component ID = $connectedComponentId',
+      // );
+
+      // for (final bus in buses) {
+      //   debugPrint(
+      //     'Bus ID = ${bus.id}',
+      //   );
+      // }
+
+      final busBars = appState.components
+          .where((c) => c.type == 'BusBar')
+          .toList();
+
+      final faultBusNum =
+          busBars.indexWhere(
+        (busBar) =>
+            busBar.id ==
+            connectedComponentId,
       );
+
+      if (faultBusNum < 0) {
+        final output =
+            ref.read(outputProvider.notifier);
+
+        output.clear();
+
+        output.clear();
+
+        output.addAll(
+          ResultsFormatter
+              .formatFaultAnalysisFailure([
+            'Fault component is not connected',
+            'to a valid BusBar.',
+          ]),
+        );
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier)
+              .toggleOutputPane();
+        }
+
+        return;
+      }
 
       double faultImpedance = 0.0;
       if (faultComponent != null) {
@@ -539,7 +655,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text('$faultType Analysis Completed at $faultBusStr'),
+              Text('$faultType Analysis Completed'),
         ),
       );
     } catch (e) {

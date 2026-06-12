@@ -317,7 +317,7 @@ class FaultAnalysisService {
     lines.add('');
 
     if (!result['success']) {
-      lines.add('❌ Fault Analysis Failed');
+      lines.add('Fault Analysis Failed');
       lines.add('');
       lines.add('Error: ${result['error']}');
       lines.add('');
@@ -371,7 +371,7 @@ class FaultAnalysisService {
 
     if (result.containsKey('Ia0')) {
       lines.add('-----------------------------------------');
-      lines.add('Sequence Currents');
+      lines.add('Current Sequence Components (p.u.)');
       lines.add('-----------------------------------------');
       lines.add('');
 
@@ -387,7 +387,7 @@ class FaultAnalysisService {
 
     if (result.containsKey('Va0')) {
       lines.add('-----------------------------------------');
-      lines.add('Sequence Voltages');
+      lines.add('Voltage Sequence Components (p.u.)');
       lines.add('-----------------------------------------');
       lines.add('');
 
