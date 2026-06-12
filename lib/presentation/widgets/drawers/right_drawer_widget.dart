@@ -11,6 +11,7 @@ import '../../providers/app_state_provider.dart';
 
 import '../../providers/output_provider.dart';
 import '../../../simulation/results_formatter.dart';
+import '../../../simulation/network_validator.dart';
 
 class RightDrawerWidget extends ConsumerStatefulWidget {
   const RightDrawerWidget({Key? key}) : super(key: key);
@@ -112,6 +113,34 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
 
                                 if (method == 'Newton-Raphson LF') {
                                   try {
+                                    final validation =
+                                        NetworkValidator.validate(
+                                      components: appState.components,
+                                      connections: appState.connections,
+                                    );
+
+                                    if (!validation.isValid) {
+                                      final output =
+                                          ref.read(outputProvider.notifier);
+
+                                      output.clear();
+                                      output.addAll(
+                                        ResultsFormatter
+                                            .formatValidationFailure(
+                                          validation.messages,
+                                        ),
+                                      );
+
+                                      if (!ref.read(uiStateProvider)
+                                          .outputPaneOpen) {
+                                        ref
+                                            .read(uiStateProvider.notifier)
+                                            .toggleOutputPane();
+                                      }
+
+                                      return;
+                                    }
+
                                     final circuit = CircuitHandler(
                                       components: appState.components,
                                       connections: appState.connections,

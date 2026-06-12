@@ -60,6 +60,20 @@ class AppStateNotifier extends StateNotifier<AppState> {
             },
           ),
         );
+  
+  void loadLayout({
+    required List<PowerComponent> components,
+    required List<Connection> connections,
+    required Map<String, int> componentCounters,
+    required int globalComponentId,
+  }) {
+    state = state.copyWith(
+      components: components,
+      connections: connections,
+      componentCounters: componentCounters,
+      globalComponentId: globalComponentId,
+    );
+  }
 
   void addComponent(PowerComponent component) {
     final newCounters = Map<String, int>.from(state.componentCounters);

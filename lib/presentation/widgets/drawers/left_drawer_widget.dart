@@ -5,10 +5,13 @@ import '../../../core/utils/constants.dart';
 import '../../../domain/entities/power_component.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/ui_state_provider.dart';
-
 import '../../../simulation/circuit_handler.dart';
 import '../../providers/app_state_provider.dart';
 import '../../../simulation/ybus_builder.dart';
+import '../../../data/repositories/layout_repository.dart';
+import '../../providers/output_provider.dart';
+import '../../../simulation/results_formatter.dart';
+import '../../widgets/dialogs/load_layout_dialog.dart';
 
 class LeftDrawerWidget extends ConsumerWidget {
   const LeftDrawerWidget({Key? key}) : super(key: key);
@@ -54,12 +57,272 @@ class LeftDrawerWidget extends ConsumerWidget {
                     _MenuButton(
                       label: 'Save Layout',
                       icon: Icons.save_rounded,
-                      onPressed: () {},
+                      onPressed: () async {
+                        final controller =
+                            TextEditingController();
+
+                        final layoutName =
+                            await showDialog<String>(
+                          context: context,
+                          builder: (context) {
+                            return AlertDialog(
+                              title:
+                                  const Text('Save Layout'),
+                              content: TextField(
+                                controller: controller,
+                                decoration:
+                                    const InputDecoration(
+                                  labelText:
+                                      'Layout Name',
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(
+                                      context,
+                                    );
+                                  },
+                                  child:
+                                      const Text('Cancel'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(
+                                      context,
+                                      controller.text.trim(),
+                                    );
+                                  },
+                                  child:
+                                      const Text('Save'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+
+                        if (layoutName == null ||
+                            layoutName.isEmpty) {
+                          return;
+                        }
+
+                        final appState =
+                            ref.read(appStateProvider);
+
+                        await LayoutRepository()
+                            .saveLayout(
+                          layoutName: layoutName,
+                          components:
+                              appState.components,
+                          connections:
+                              appState.connections,
+                          componentCounters:
+                              appState.componentCounters,
+                          globalComponentId:
+                              appState.globalComponentId,
+                        );
+
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Layout "$layoutName" saved',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     _MenuButton(
                       label: 'Load Layout',
                       icon: Icons.folder_open_rounded,
-                      onPressed: () {},
+                      onPressed: () async {
+                        final repository =
+                            LayoutRepository();
+
+                        final layouts =
+                            await repository
+                                .getSavedLayouts();
+
+                        if (layouts.isEmpty) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'No saved layouts found',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        final dialogResult =
+                            await showDialog(
+                          context: context,
+                          builder: (_) =>
+                              LoadLayoutDialog(
+                            layouts: layouts,
+                          ),
+                        );
+
+                        if (dialogResult == null) {
+                          return;
+                        }
+
+                        if (dialogResult
+                            is Map<String, dynamic>) {
+                          if (dialogResult
+                              .containsKey(
+                            'delete',
+                          )) {
+                            final selected =
+                                dialogResult[
+                                    'delete']
+                                as List;
+
+                            for (final layout
+                                in selected) {
+                              await repository
+                                  .deleteLayout(
+                                layout,
+                              );
+                            }
+
+                            ScaffoldMessenger.of(
+                                    context)
+                                .showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '${selected.length} layout(s) deleted',
+                                ),
+                              ),
+                            );
+
+                            return;
+                          }
+                        }
+
+                        final selected =
+                            dialogResult['load'];
+
+                        if (selected == null) {
+                          return;
+                        }
+
+                        final data =
+                            await repository
+                                .loadLayout(
+                          selected,
+                        );
+
+                        if (data == null) {
+                          return;
+                        }
+
+                        ref
+                            .read(appStateProvider.notifier)
+                            .loadLayout(
+                          components:
+                              data['components'],
+                          connections:
+                              data['connections'],
+                          componentCounters:
+                              data['componentCounters'],
+                          globalComponentId:
+                              data['globalComponentId'],
+                        );
+
+                        final components =
+                            data['components']
+                                as List<PowerComponent>;
+
+                        final output =
+                            ref.read(
+                          outputProvider.notifier,
+                        );
+
+                        output.clear();
+
+                        output.addAll(
+                          ResultsFormatter
+                              .formatLayoutLoaded(
+                            layoutName:
+                                data['layoutName'],
+                            totalComponents:
+                                components.length,
+                            totalConnections:
+                                (data['connections']
+                                        as List)
+                                    .length,
+                            generators:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'Generator',
+                                    )
+                                    .length,
+                            busBars:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'BusBar',
+                                    )
+                                    .length,
+                            loads:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'Load',
+                                    )
+                                    .length,
+                            transmissionLines:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'Transmission-Line',
+                                    )
+                                    .length,
+                            windGenerators:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'Wind-Generator',
+                                    )
+                                    .length,
+                            faults:
+                                components
+                                    .where(
+                                      (c) =>
+                                          c.type ==
+                                          'Fault',
+                                    )
+                                    .length,
+                          ),
+                        );
+
+                        if (!ref
+                            .read(uiStateProvider)
+                            .outputPaneOpen) {
+                          ref
+                              .read(
+                                  uiStateProvider
+                                      .notifier)
+                              .toggleOutputPane();
+                        }
+
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Loaded "$selected"',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     _MenuButton(
                       label: 'Simulate',
