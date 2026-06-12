@@ -1,17 +1,18 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:complex/complex.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/constants.dart';
 import '../../providers/ui_state_provider.dart';
-
 import '../../../simulation/circuit_handler.dart';
 import '../../../simulation/ybus_builder.dart';
 import '../../../simulation/newton_raphson.dart';
 import '../../providers/app_state_provider.dart';
-
 import '../../providers/output_provider.dart';
 import '../../../simulation/results_formatter.dart';
 import '../../../simulation/network_validator.dart';
+import '../../../simulation/fault_analysis_service.dart';
 
 class RightDrawerWidget extends ConsumerStatefulWidget {
   const RightDrawerWidget({Key? key}) : super(key: key);
@@ -35,7 +36,8 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
     };
     _selectedValues = {
       'loadFlowMethod': 'Newton-Raphson LF',
-      'faultType': 'S.Fault - LLL',
+      'faultType': 'LLL Fault',
+      'faultBus': 'Bus 1',
       'contingencyMode': 'Off',
     };
   }
@@ -43,34 +45,33 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
   @override
   Widget build(BuildContext context) {
     final uiState = ref.watch(uiStateProvider);
-    final drawerWidth = 250.0; // Increased width for single-line text
+    final drawerWidth = 250.0;
     final rightOffset = uiState.rightDrawerOpen ? 0.0 : drawerWidth;
 
     return AnimatedPositioned(
-            right: -rightOffset,
-            top: 0,
-            duration: AppConstants.drawerAnimationDuration,
-            child: Container(
-              width: drawerWidth,
-              height: MediaQuery.of(context).size.height,
-              color: AppTheme.surfaceContainer,
-              child: Column(
-                children: [
-                  // Header
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Analysis Tools',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: AppTheme.onSurfaceColor,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.5,
-                          ),
+      right: -rightOffset,
+      top: 0,
+      duration: AppConstants.drawerAnimationDuration,
+      child: Container(
+        width: drawerWidth,
+        height: MediaQuery.of(context).size.height,
+        color: AppTheme.surfaceContainer,
+        child: Column(
+          children: [
+            // Header
+            Container(
+              padding: const EdgeInsets.all(16),
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Analysis Tools',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.onSurfaceColor,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      fontStyle: FontStyle.italic,
                     ),
-                  ),
-
-
+              ),
+            ),
             // Content
             Expanded(
               child: SingleChildScrollView(
@@ -93,11 +94,14 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                           children: [
                             _DropdownField(
                               label: 'Method',
-                              value: _selectedValues['loadFlowMethod'] ?? 'Newton-Raphson LF',
+                              value:
+                                  _selectedValues['loadFlowMethod'] ??
+                                  'Newton-Raphson LF',
                               items: AppConstants.loadFlowMethods,
                               onChanged: (value) {
                                 setState(() {
-                                  _selectedValues['loadFlowMethod'] = value ?? 'Newton-Raphson LF';
+                                  _selectedValues['loadFlowMethod'] =
+                                      value ?? 'Newton-Raphson LF';
                                 });
                               },
                             ),
@@ -106,7 +110,8 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                               label: 'Run LF',
                               isSecondary: true,
                               onPressed: () {
-                                final appState = ref.read(appStateProvider);
+                                final appState =
+                                    ref.read(appStateProvider);
 
                                 final method =
                                     _selectedValues['loadFlowMethod'];
@@ -120,8 +125,8 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                     );
 
                                     if (!validation.isValid) {
-                                      final output =
-                                          ref.read(outputProvider.notifier);
+                                      final output = ref.read(
+                                          outputProvider.notifier);
 
                                       output.clear();
                                       output.addAll(
@@ -131,10 +136,12 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                         ),
                                       );
 
-                                      if (!ref.read(uiStateProvider)
+                                      if (!ref
+                                          .read(uiStateProvider)
                                           .outputPaneOpen) {
                                         ref
-                                            .read(uiStateProvider.notifier)
+                                            .read(
+                                                uiStateProvider.notifier)
                                             .toggleOutputPane();
                                       }
 
@@ -166,11 +173,11 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                       network: network,
                                     );
 
-                                    final output =
-                                        ref.read(outputProvider.notifier);
+                                    final output = ref.read(
+                                        outputProvider.notifier);
 
-                                    final lines =
-                                        ResultsFormatter.formatLoadFlowResult(
+                                    final lines = ResultsFormatter
+                                        .formatLoadFlowResult(
                                       result: result,
                                       network: network,
                                       buses: buses,
@@ -188,7 +195,8 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                         .read(uiStateProvider)
                                         .outputPaneOpen) {
                                       ref
-                                          .read(uiStateProvider.notifier)
+                                          .read(
+                                              uiStateProvider.notifier)
                                           .toggleOutputPane();
                                     }
 
@@ -220,14 +228,13 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
                       // Fault Analysis Section
                       _AnalysisCard(
                         title: 'Fault Analysis',
                         icon: Icons.flash_on,
-                        isExpanded: _expandedSections['faultAnalysis'] ?? true,
+                        isExpanded:
+                            _expandedSections['faultAnalysis'] ?? true,
                         onExpandChanged: (value) {
                           setState(() {
                             _expandedSections['faultAnalysis'] = value;
@@ -237,12 +244,35 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _DropdownField(
-                              label: 'Fault Type',
-                              value: _selectedValues['faultType'] ?? 'S.Fault - LLL',
-                              items: AppConstants.faultTypes,
+                              label: 'Fault Bus',
+                              value: _selectedValues['faultBus'] ??
+                                  'Bus 1',
+                              items: _getFaultBusOptions(
+                                  ref.read(appStateProvider)),
                               onChanged: (value) {
                                 setState(() {
-                                  _selectedValues['faultType'] = value ?? 'S.Fault - LLL';
+                                  _selectedValues['faultBus'] =
+                                      value ?? 'Bus 1';
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _DropdownField(
+                              label: 'Fault Type',
+                              value:
+                                  _selectedValues['faultType'] ??
+                                  'LLL Fault',
+                              items: const [
+                                'LG Fault',
+                                'LL Fault',
+                                'LLG Fault',
+                                'LLL Fault',
+                                'LLLG Fault',
+                              ],
+                              onChanged: (value) {
+                                setState(() {
+                                  _selectedValues['faultType'] =
+                                      value ?? 'LLL Fault';
                                 });
                               },
                             ),
@@ -250,19 +280,20 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                             _ActionButton(
                               label: 'Run Analysis',
                               isSecondary: true,
-                              onPressed: () {},
+                              onPressed: () {
+                                _runFaultAnalysis();
+                              },
                             ),
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
                       // Contingency Section
                       _AnalysisCard(
                         title: 'Contingency Mode',
                         icon: Icons.security,
-                        isExpanded: _expandedSections['contingency'] ?? true,
+                        isExpanded:
+                            _expandedSections['contingency'] ?? true,
                         onExpandChanged: (value) {
                           setState(() {
                             _expandedSections['contingency'] = value;
@@ -273,11 +304,14 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                           children: [
                             _DropdownField(
                               label: 'Mode',
-                              value: _selectedValues['contingencyMode'] ?? 'Off',
+                              value:
+                                  _selectedValues['contingencyMode'] ??
+                                  'Off',
                               items: const ['Off', 'On'],
                               onChanged: (value) {
                                 setState(() {
-                                  _selectedValues['contingencyMode'] = value ?? 'Off';
+                                  _selectedValues['contingencyMode'] =
+                                      value ?? 'Off';
                                 });
                               },
                             ),
@@ -285,15 +319,18 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppTheme.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(6),
+                                color:
+                                    AppTheme.surfaceContainerLowest,
+                                borderRadius:
+                                    BorderRadius.circular(6),
                                 border: Border.all(
                                   color: AppTheme.tertiaryColor,
                                   width: 1.5,
                                 ),
                               ),
                               child: Text(
-                                _selectedValues['contingencyMode'] == 'On'
+                                _selectedValues['contingencyMode'] ==
+                                        'On'
                                     ? 'Status: On\nRemoving components will trigger analysis'
                                     : 'Status: Off\nRemoving components will NOT trigger analysis',
                                 style: Theme.of(context)
@@ -308,7 +345,6 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 16),
                     ],
                   ),
@@ -319,6 +355,199 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
         ),
       ),
     );
+  }
+
+  List<String> _getFaultBusOptions(AppState appState) {
+    final busBars = appState.components
+        .where((c) => c.type == 'BusBar')
+        .toList();
+    return List.generate(
+      busBars.length,
+      (i) => 'Bus ${i + 1}',
+    );
+  }
+
+  void _runFaultAnalysis() {
+    try {
+      final appState = ref.read(appStateProvider);
+
+      // Validate network
+      final validation = NetworkValidator.validate(
+        components: appState.components,
+        connections: appState.connections,
+      );
+
+      if (!validation.isValid) {
+        final output = ref.read(outputProvider.notifier);
+        output.clear();
+        output.addAll(ResultsFormatter.formatValidationFailure(
+          validation.messages,
+        ));
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier).toggleOutputPane();
+        }
+        return;
+      }
+
+      // Extract circuit data
+      final circuit = CircuitHandler(
+        components: appState.components,
+        connections: appState.connections,
+      );
+
+      final buses = circuit.extractBuses();
+      final branches = circuit.extractBranches();
+      final network = circuit.getBusData();
+
+      // Build Ybus
+      final yBus = YBusBuilder(
+        buses: buses,
+        branches: branches,
+      ).build();
+
+      // Run LF first to get pre-fault voltages
+      final lfResult = NewtonRaphson.solve(
+        yBus: yBus,
+        network: network,
+      );
+
+      if (!lfResult.converged) {
+        final output = ref.read(outputProvider.notifier);
+        output.clear();
+        output.add(
+            '❌ Load Flow did not converge. Cannot run fault analysis.');
+
+        if (!ref.read(uiStateProvider).outputPaneOpen) {
+          ref.read(uiStateProvider.notifier).toggleOutputPane();
+        }
+        return;
+      }
+
+      // Parse fault bus
+      final faultBusStr = _selectedValues['faultBus'] ?? 'Bus 1';
+      final faultBusNum =
+          int.parse(faultBusStr.replaceAll('Bus ', '')) - 1;
+
+      if (faultBusNum < 0 || faultBusNum >= buses.length) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid fault bus selected')),
+        );
+        return;
+      }
+
+      // Get fault impedance from fault component
+      final faultComponent = appState.components.firstWhere(
+        (c) => c.type == 'Fault',
+        orElse: () => null as dynamic,
+      );
+
+      double faultImpedance = 0.0;
+      if (faultComponent != null) {
+        final impedanceStr =
+            faultComponent.params['impedance'] ?? '0.0';
+        faultImpedance = double.tryParse(impedanceStr) ?? 0.0;
+      }
+
+      // Get Zbus diagonal element for fault bus
+      // For simplicity, we'll use inverse of Ybus diagonal
+      final zBusElement = yBus[faultBusNum][faultBusNum];
+
+      // Convert voltage magnitudes and angles to complex phasors
+      final List<Complex> preFaultVoltages = List.generate(
+        lfResult.voltage.length,
+        (i) {
+          final mag = lfResult.voltage[i];
+          final angle = lfResult.angle[i] * (math.pi / 180);
+          return Complex(
+            mag * math.cos(angle),
+            mag * math.sin(angle),
+          );
+        },
+      );
+
+      // Run fault analysis
+      final faultAnalysisService = FaultAnalysisService(
+        circuitHandler: circuit,
+      );
+
+      Map<String, dynamic> faultResult;
+      final faultType = _selectedValues['faultType'] ?? 'LLL Fault';
+
+      switch (faultType) {
+        case 'LG Fault':
+          faultResult = faultAnalysisService.analyzeLGFault(
+            faultBusIndex: faultBusNum,
+            preFaultVoltages: preFaultVoltages,
+            Zbus: zBusElement,
+            faultImpedance: faultImpedance,
+          );
+          break;
+        case 'LL Fault':
+          faultResult = faultAnalysisService.analyzeLLFault(
+            faultBusIndex: faultBusNum,
+            preFaultVoltages: preFaultVoltages,
+            Zbus: zBusElement,
+            faultImpedance: faultImpedance,
+          );
+          break;
+        case 'LLG Fault':
+          faultResult = faultAnalysisService.analyzeLLGFault(
+            faultBusIndex: faultBusNum,
+            preFaultVoltages: preFaultVoltages,
+            Zbus: zBusElement,
+            faultImpedance: faultImpedance,
+          );
+          break;
+        case 'LLL Fault':
+          faultResult = faultAnalysisService.analyzeLLLFault(
+            faultBusIndex: faultBusNum,
+            preFaultVoltages: preFaultVoltages,
+            Zbus: zBusElement,
+            faultImpedance: faultImpedance,
+          );
+          break;
+        case 'LLLG Fault':
+          faultResult = faultAnalysisService.analyzeLLLGFault(
+            faultBusIndex: faultBusNum,
+            preFaultVoltages: preFaultVoltages,
+            Zbus: zBusElement,
+            faultImpedance: faultImpedance,
+          );
+          break;
+        default:
+          faultResult = {'success': false, 'error': 'Unknown fault type'};
+      }
+
+      // Format and display results
+      final output = ref.read(outputProvider.notifier);
+      output.clear();
+      output.addAll(
+        faultAnalysisService.formatFaultResults(
+          faultResult,
+          componentCount: appState.components.length,
+          connectionCount: appState.connections.length,
+          busCount: buses.length,
+          branchCount: branches.length,
+        ),
+      );
+
+      if (!ref.read(uiStateProvider).outputPaneOpen) {
+        ref.read(uiStateProvider.notifier).toggleOutputPane();
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('$faultType Analysis Completed at $faultBusStr'),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Fault Analysis Error: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Fault Analysis Failed: $e')),
+      );
+    }
   }
 }
 
@@ -355,7 +584,8 @@ class _AnalysisCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(8)),
               ),
               child: Row(
                 children: [
@@ -375,7 +605,10 @@ class _AnalysisCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(
                             color: AppTheme.onSurfaceColor,
                             fontWeight: FontWeight.w600,
                           ),
@@ -504,9 +737,7 @@ class _ActionButton extends StatelessWidget {
           backgroundColor: isSecondary
               ? AppTheme.secondaryColor
               : AppTheme.onSurfaceColor.withOpacity(0.1),
-          foregroundColor: isSecondary
-              ? Colors.white
-              : AppTheme.onSurfaceColor,
+          foregroundColor: isSecondary ? Colors.white : AppTheme.onSurfaceColor,
         ),
       ),
     );
