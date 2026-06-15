@@ -46,6 +46,11 @@ class NewtonRaphson {
         );
       }
 
+      print(
+        'ITER $iteration '
+        'MAX MISMATCH = $maxMismatch',
+      );
+
       if (maxMismatch < tolerance) {
         converged = true;
         break;
@@ -69,10 +74,18 @@ class NewtonRaphson {
         network,
       );
 
+      // print('===== ITER $iteration =====');
+      // for (final row in jacobian) {
+      //   print(row);
+      // }
+
       final delta = MatrixUtils.solve(
         jacobian,
         mismatch,
       );
+
+      // print('MISMATCH = $mismatch');
+      // print('DELTA = $delta');
 
       final slack =
           network.slackBuses
@@ -80,9 +93,10 @@ class NewtonRaphson {
               .toList();
 
       final pq =
-          network.pqBuses
-              .map((e) => e - 1)
-              .toList();
+        network.pqBuses
+            .map((e) => e - 1)
+            .toList()
+          ..sort();
 
       final nonSlack = <int>[];
 
@@ -153,7 +167,8 @@ class NewtonRaphson {
     List<double> theta,
     SimulationNetwork network,
   ) {
-    final mismatch = <double>[];
+    final pMismatch = <double>[];
+    final qMismatch = <double>[];
 
     for (int i = 0; i < network.busCount; i++) {
       double pCalc = 0;
@@ -183,19 +198,22 @@ class NewtonRaphson {
 
       if (network.pqBuses.contains(busNumber) ||
           network.pvBuses.contains(busNumber)) {
-        mismatch.add(
+        pMismatch.add(
           network.activePower[i] - pCalc,
         );
       }
 
       if (network.pqBuses.contains(busNumber)) {
-        mismatch.add(
+        qMismatch.add(
           network.reactivePower[i] - qCalc,
         );
       }
     }
 
-    return mismatch;
+    return [
+      ...pMismatch,
+      ...qMismatch,
+    ];
   }
 
   static Map<String, List<double>> _calculatePower(
@@ -253,9 +271,10 @@ class NewtonRaphson {
             .toList();
 
     final pq =
-        network.pqBuses
-            .map((e) => e - 1)
-            .toList();
+      network.pqBuses
+          .map((e) => e - 1)
+          .toList()
+        ..sort();
 
     final m = <int>[];
 
@@ -363,7 +382,7 @@ class NewtonRaphson {
                       .real;
         } else {
           j3[i][j] =
-              voltage[ni] *
+              -voltage[ni] *
               voltage[mj] *
               (yBus[ni][mj].real *
                       cos(theta[ni] -

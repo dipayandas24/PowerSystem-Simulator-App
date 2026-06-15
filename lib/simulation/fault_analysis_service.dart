@@ -10,11 +10,98 @@ class FaultAnalysisService {
 
   FaultAnalysisService({required this.circuitHandler});
 
+  /// Compute Z-bus matrix as inverse of Y-bus
+  List<List<Complex>> computeZBusMatrix(
+      List<List<Complex>> yBus) {
+    final n = yBus.length;
+
+    // Create augmented matrix [Y | I]
+    final augmented = <List<Complex>>[];
+    for (int i = 0; i < n; i++) {
+      final row = <Complex>[];
+      for (int j = 0; j < n; j++) {
+        row.add(yBus[i][j]);
+      }
+      for (int j = 0; j < n; j++) {
+        row.add(i == j ? Complex.one : Complex.zero);
+      }
+      augmented.add(row);
+    }
+
+    // Gauss-Jordan elimination
+    for (int i = 0; i < n; i++) {
+      // Find pivot
+      int pivotRow = i;
+      double maxAbs = augmented[i][i].abs();
+      for (int k = i + 1; k < n; k++) {
+        if (augmented[k][i].abs() > maxAbs) {
+          maxAbs = augmented[k][i].abs();
+          pivotRow = k;
+        }
+      }
+
+      // Swap rows
+      final temp = augmented[i];
+      augmented[i] = augmented[pivotRow];
+      augmented[pivotRow] = temp;
+
+      // Scale pivot row
+      final pivotElement = augmented[i][i];
+      for (int j = 0; j < 2 * n; j++) {
+        augmented[i][j] = augmented[i][j] / pivotElement;
+      }
+
+      // Eliminate column
+      for (int k = 0; k < n; k++) {
+        if (k != i) {
+          final factor = augmented[k][i];
+          for (int j = 0; j < 2 * n; j++) {
+            augmented[k][j] =
+                augmented[k][j] - (factor * augmented[i][j]);
+          }
+        }
+      }
+    }
+
+    // Extract Z-bus matrix from right half
+    final zBus = <List<Complex>>[];
+    for (int i = 0; i < n; i++) {
+      final row = <Complex>[];
+      for (int j = n; j < 2 * n; j++) {
+        row.add(augmented[i][j]);
+      }
+      zBus.add(row);
+    }
+
+    return zBus;
+  }
+
+  /// Convert complex number to magnitude and angle (in degrees)
+  Map<String, double> complexToPolar(Complex c) {
+    final magnitude = c.abs();
+    final angleRad = math.atan2(c.imaginary, c.real);
+    final angleDeg = angleRad * (180 / math.pi);
+
+    return {
+      'magnitude': magnitude,
+      'angle': angleDeg,
+    };
+  }
+
+  /// Format complex number as "magnitude ∠ angle°"
+  String formatPolar(Complex c) {
+    final polar = complexToPolar(c);
+    final mag = polar['magnitude']!.toStringAsFixed(6);
+    final ang = polar['angle']!.toStringAsFixed(2);
+    return '$mag ∠ $ang°';
+  }
+
   /// Single Line to Ground (SLG) Fault - LG
   Map<String, dynamic> analyzeLGFault({
     required int faultBusIndex,
     required List<Complex> preFaultVoltages,
     required Complex Zbus,
+    required List<List<Complex>> zBusMatrix,
     double faultImpedance = 0.0,
   }) {
     try {
@@ -49,6 +136,14 @@ class FaultAnalysisService {
       final Complex Vb = Va0 + (a2 * Va1) + (a * Va2);
       final Complex Vc = Va0 + (a * Va1) + (a2 * Va2);
 
+      // Post-fault voltages at all buses
+      final List<Complex> postFaultVoltages = _computePostFaultVoltages(
+        faultBusIndex: faultBusIndex,
+        faultCurrent: If,
+        preFaultVoltages: preFaultVoltages,
+        zBusMatrix: zBusMatrix,
+      );
+
       return {
         'type': 'LG Fault',
         'fault_bus': faultBusIndex + 1,
@@ -67,6 +162,7 @@ class FaultAnalysisService {
         'Z0': Z0,
         'Z1': Z1,
         'Z2': Z2,
+        'postFaultVoltages': postFaultVoltages,
         'success': true,
       };
     } catch (e) {
@@ -82,6 +178,7 @@ class FaultAnalysisService {
     required int faultBusIndex,
     required List<Complex> preFaultVoltages,
     required Complex Zbus,
+    required List<List<Complex>> zBusMatrix,
     double faultImpedance = 0.0,
   }) {
     try {
@@ -112,6 +209,14 @@ class FaultAnalysisService {
       final Complex Vb = (a2 * Va1) + (a * Va2);
       final Complex Vc = (a * Va1) + (a2 * Va2);
 
+      // Post-fault voltages at all buses
+      final List<Complex> postFaultVoltages = _computePostFaultVoltages(
+        faultBusIndex: faultBusIndex,
+        faultCurrent: If,
+        preFaultVoltages: preFaultVoltages,
+        zBusMatrix: zBusMatrix,
+      );
+
       return {
         'type': 'LL Fault',
         'fault_bus': faultBusIndex + 1,
@@ -127,6 +232,7 @@ class FaultAnalysisService {
         'Va2': Va2,
         'Z1': Z1,
         'Z2': Z2,
+        'postFaultVoltages': postFaultVoltages,
         'success': true,
       };
     } catch (e) {
@@ -142,6 +248,7 @@ class FaultAnalysisService {
     required int faultBusIndex,
     required List<Complex> preFaultVoltages,
     required Complex Zbus,
+    required List<List<Complex>> zBusMatrix,
     double faultImpedance = 0.0,
   }) {
     try {
@@ -152,7 +259,8 @@ class FaultAnalysisService {
 
       // Sequence currents for LLG fault
       final Complex Z2Z0 = (Z2 * Z0) / (Z2 + Z0);
-      final Complex denominator = Z1 + Z2Z0 + Complex(faultImpedance * 3, 0);
+      final Complex denominator =
+          Z1 + Z2Z0 + Complex(faultImpedance * 3, 0);
 
       final Complex Ia1 = Vf / denominator;
       final Complex Ia2 = -(Ia1 * Z0) / (Z2 + Z0);
@@ -176,6 +284,14 @@ class FaultAnalysisService {
       final Complex Vb = Va0 + (a2 * Va1) + (a * Va2);
       final Complex Vc = Va0 + (a * Va1) + (a2 * Va2);
 
+      // Post-fault voltages at all buses
+      final List<Complex> postFaultVoltages = _computePostFaultVoltages(
+        faultBusIndex: faultBusIndex,
+        faultCurrent: Ia1,
+        preFaultVoltages: preFaultVoltages,
+        zBusMatrix: zBusMatrix,
+      );
+
       return {
         'type': 'LLG Fault',
         'fault_bus': faultBusIndex + 1,
@@ -194,6 +310,7 @@ class FaultAnalysisService {
         'Z0': Z0,
         'Z1': Z1,
         'Z2': Z2,
+        'postFaultVoltages': postFaultVoltages,
         'success': true,
       };
     } catch (e) {
@@ -209,6 +326,7 @@ class FaultAnalysisService {
     required int faultBusIndex,
     required List<Complex> preFaultVoltages,
     required Complex Zbus,
+    required List<List<Complex>> zBusMatrix,
     double faultImpedance = 0.0,
   }) {
     try {
@@ -229,6 +347,14 @@ class FaultAnalysisService {
       final Complex Vb = Va * Complex(-0.5, -0.866);
       final Complex Vc = Va * Complex(-0.5, 0.866);
 
+      // Post-fault voltages at all buses
+      final List<Complex> postFaultVoltages = _computePostFaultVoltages(
+        faultBusIndex: faultBusIndex,
+        faultCurrent: If,
+        preFaultVoltages: preFaultVoltages,
+        zBusMatrix: zBusMatrix,
+      );
+
       return {
         'type': 'LLL Fault',
         'fault_bus': faultBusIndex + 1,
@@ -239,6 +365,7 @@ class FaultAnalysisService {
         'Vb': Vb,
         'Vc': Vc,
         'Z1': Z1,
+        'postFaultVoltages': postFaultVoltages,
         'success': true,
       };
     } catch (e) {
@@ -254,6 +381,7 @@ class FaultAnalysisService {
     required int faultBusIndex,
     required List<Complex> preFaultVoltages,
     required Complex Zbus,
+    required List<List<Complex>> zBusMatrix,
     double faultImpedance = 0.0,
   }) {
     try {
@@ -274,6 +402,14 @@ class FaultAnalysisService {
       final Complex Vb = Complex(0, 0);
       final Complex Vc = Complex(0, 0);
 
+      // Post-fault voltages at all buses
+      final List<Complex> postFaultVoltages = _computePostFaultVoltages(
+        faultBusIndex: faultBusIndex,
+        faultCurrent: If,
+        preFaultVoltages: preFaultVoltages,
+        zBusMatrix: zBusMatrix,
+      );
+
       return {
         'type': 'LLLG Fault',
         'fault_bus': faultBusIndex + 1,
@@ -284,6 +420,7 @@ class FaultAnalysisService {
         'Vb': Vb,
         'Vc': Vc,
         'Z1': Z1,
+        'postFaultVoltages': postFaultVoltages,
         'success': true,
       };
     } catch (e) {
@@ -292,6 +429,27 @@ class FaultAnalysisService {
         'error': 'LLLG Fault analysis failed: $e',
       };
     }
+  }
+
+  /// Compute post-fault voltages at all buses
+  List<Complex> _computePostFaultVoltages({
+    required int faultBusIndex,
+    required Complex faultCurrent,
+    required List<Complex> preFaultVoltages,
+    required List<List<Complex>> zBusMatrix,
+  }) {
+    final postFaultVoltages = <Complex>[];
+
+    for (int i = 0; i < preFaultVoltages.length; i++) {
+      // V_i(post) = V_i(pre) - Z_ik * I_k
+      final transferImpedance = zBusMatrix[i][faultBusIndex];
+      final voltageChange = transferImpedance * faultCurrent;
+      final postFaultVoltage = preFaultVoltages[i] - voltageChange;
+
+      postFaultVoltages.add(postFaultVoltage);
+    }
+
+    return postFaultVoltages;
   }
 
   /// Format fault results for display
@@ -305,9 +463,7 @@ class FaultAnalysisService {
     final lines = <String>[];
 
     lines.add('=========================================');
-    lines.add('');
     lines.add('Fault Analysis Results');
-    lines.add('');
     lines.add('=========================================');
     lines.add('');
     lines.add('Total Components: $componentCount');
@@ -342,9 +498,12 @@ class FaultAnalysisService {
     final Complex Ib = result['Ib'] as Complex;
     final Complex Ic = result['Ic'] as Complex;
 
-    lines.add('Ia: ${Ia.real.toStringAsFixed(4)} + j${Ia.imaginary.toStringAsFixed(4)}');
-    lines.add('Ib: ${Ib.real.toStringAsFixed(4)} + j${Ib.imaginary.toStringAsFixed(4)}');
-    lines.add('Ic: ${Ic.real.toStringAsFixed(4)} + j${Ic.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Ia: ${Ia.real.toStringAsFixed(4)} + j${Ia.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Ib: ${Ib.real.toStringAsFixed(4)} + j${Ib.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Ic: ${Ic.real.toStringAsFixed(4)} + j${Ic.imaginary.toStringAsFixed(4)}');
     lines.add('');
     lines.add('Ia Magnitude: ${Ia.abs().toStringAsFixed(4)} A');
     lines.add('Ib Magnitude: ${Ib.abs().toStringAsFixed(4)} A');
@@ -352,7 +511,7 @@ class FaultAnalysisService {
     lines.add('');
 
     lines.add('-----------------------------------------');
-    lines.add('Phase Voltages (V)');
+    lines.add('Phase Voltages at Fault Bus (V)');
     lines.add('-----------------------------------------');
     lines.add('');
 
@@ -360,9 +519,12 @@ class FaultAnalysisService {
     final Complex Vb = result['Vb'] as Complex;
     final Complex Vc = result['Vc'] as Complex;
 
-    lines.add('Va: ${Va.real.toStringAsFixed(4)} + j${Va.imaginary.toStringAsFixed(4)}');
-    lines.add('Vb: ${Vb.real.toStringAsFixed(4)} + j${Vb.imaginary.toStringAsFixed(4)}');
-    lines.add('Vc: ${Vc.real.toStringAsFixed(4)} + j${Vc.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Va: ${Va.real.toStringAsFixed(4)} + j${Va.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Vb: ${Vb.real.toStringAsFixed(4)} + j${Vb.imaginary.toStringAsFixed(4)}');
+    lines.add(
+        'Vc: ${Vc.real.toStringAsFixed(4)} + j${Vc.imaginary.toStringAsFixed(4)}');
     lines.add('');
     lines.add('Va Magnitude: ${Va.abs().toStringAsFixed(4)} V');
     lines.add('Vb Magnitude: ${Vb.abs().toStringAsFixed(4)} V');
@@ -398,6 +560,28 @@ class FaultAnalysisService {
       lines.add('V₀: ${Va0.abs().toStringAsFixed(4)} V');
       lines.add('V₁: ${Va1.abs().toStringAsFixed(4)} V');
       lines.add('V₂: ${Va2.abs().toStringAsFixed(4)} V');
+      lines.add('');
+    }
+
+    // Post-Fault Voltages at All Buses
+    if (result.containsKey('postFaultVoltages')) {
+      lines.add('-----------------------------------------');
+      lines.add('Post-Fault Voltages at All Buses (p.u.)');
+      lines.add('-----------------------------------------');
+      lines.add('');
+
+      final List<Complex> postFaultVoltages =
+          result['postFaultVoltages'] as List<Complex>;
+
+      for (int i = 0; i < postFaultVoltages.length; i++) {
+        final busNumber = i + 1;
+        final voltage = postFaultVoltages[i];
+        final polar = complexToPolar(voltage);
+        final mag = polar['magnitude']!.toStringAsFixed(6);
+        final ang = polar['angle']!.toStringAsFixed(2);
+
+        lines.add('Bus $busNumber: $mag ∠ $ang°');
+      }
       lines.add('');
     }
 

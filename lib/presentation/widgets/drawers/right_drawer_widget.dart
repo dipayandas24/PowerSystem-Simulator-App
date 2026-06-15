@@ -574,7 +574,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
         lfResult.voltage.length,
         (i) {
           final mag = lfResult.voltage[i];
-          final angle = lfResult.angle[i] * (math.pi / 180);
+          final angle = lfResult.angle[i];
           return Complex(
             mag * math.cos(angle),
             mag * math.sin(angle),
@@ -587,6 +587,10 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
         circuitHandler: circuit,
       );
 
+      final zBusMatrix =
+          faultAnalysisService
+            .computeZBusMatrix(yBus);
+
       Map<String, dynamic> faultResult;
       final faultType = _selectedValues['faultType'] ?? 'LLL Fault';
 
@@ -596,6 +600,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
             faultBusIndex: faultBusNum,
             preFaultVoltages: preFaultVoltages,
             Zbus: zBusElement,
+            zBusMatrix: zBusMatrix,
             faultImpedance: faultImpedance,
           );
           break;
@@ -604,6 +609,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
             faultBusIndex: faultBusNum,
             preFaultVoltages: preFaultVoltages,
             Zbus: zBusElement,
+            zBusMatrix: zBusMatrix,
             faultImpedance: faultImpedance,
           );
           break;
@@ -612,6 +618,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
             faultBusIndex: faultBusNum,
             preFaultVoltages: preFaultVoltages,
             Zbus: zBusElement,
+            zBusMatrix: zBusMatrix,
             faultImpedance: faultImpedance,
           );
           break;
@@ -620,6 +627,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
             faultBusIndex: faultBusNum,
             preFaultVoltages: preFaultVoltages,
             Zbus: zBusElement,
+            zBusMatrix: zBusMatrix,
             faultImpedance: faultImpedance,
           );
           break;
@@ -628,6 +636,7 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
             faultBusIndex: faultBusNum,
             preFaultVoltages: preFaultVoltages,
             Zbus: zBusElement,
+            zBusMatrix: zBusMatrix,
             faultImpedance: faultImpedance,
           );
           break;

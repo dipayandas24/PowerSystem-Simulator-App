@@ -16,9 +16,7 @@ class ResultsFormatter {
     final lines = <String>[];
 
     lines.add('=========================================');
-    lines.add('');
     lines.add('Newton-Raphson Load Flow Results');
-    lines.add('');
     lines.add('=========================================');
     lines.add('');
     lines.add('Total Components: $componentCount');
@@ -66,7 +64,7 @@ class ResultsFormatter {
     lines.add('-----------------------------------------');
     lines.add('');
     lines.add('Number of iterations: ${result.iterations}');
-    lines.add('');
+    lines.add('Converged: ${result.converged}');
     lines.add('');
     lines.add('=========================================');
     lines.add('');
@@ -140,9 +138,7 @@ class ResultsFormatter {
   }) {
     return [
       '=========================================',
-      '',
       'Layout Loaded Successfully',
-      '',
       '=========================================',
       '',
       'Layout Name: $layoutName',
@@ -169,9 +165,7 @@ class ResultsFormatter {
     final lines = <String>[];
 
     lines.add('=========================================');
-    lines.add('');
     lines.add('Fault Analysis Failed');
-    lines.add('');
     lines.add('=========================================');
     lines.add('');
 
