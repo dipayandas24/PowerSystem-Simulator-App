@@ -10,6 +10,7 @@ import '../../../simulation/ybus_builder.dart';
 import '../../../simulation/newton_raphson.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/output_provider.dart';
+import '../../providers/contingency_provider.dart';
 import '../../../simulation/results_formatter.dart';
 import '../../../simulation/network_validator.dart';
 import '../../../simulation/fault_analysis_service.dart';
@@ -301,6 +302,12 @@ class _RightDrawerWidgetState extends ConsumerState<RightDrawerWidget>
                                   _selectedValues['contingencyMode'] =
                                       value ?? 'Off';
                                 });
+
+                                ref
+                                    .read(
+                                      contingencyModeProvider.notifier,
+                                    )
+                                    .state = (value == 'On');
                               },
                             ),
                             const SizedBox(height: 12),

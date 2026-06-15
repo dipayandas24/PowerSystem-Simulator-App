@@ -158,6 +158,8 @@ class NewtonRaphson {
       qSlack: qSlack,
       pLoss: pLoss,
       qLoss: qLoss,
+      pInjection: pCalc,
+      qInjection: qCalc,
     );
   }
 

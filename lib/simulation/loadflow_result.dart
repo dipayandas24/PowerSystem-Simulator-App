@@ -11,6 +11,9 @@ class LoadFlowResult {
   final double pLoss;
   final double qLoss;
 
+  final List<double> pInjection;
+  final List<double> qInjection;
+
   const LoadFlowResult({
     required this.voltage,
     required this.angle,
@@ -20,5 +23,7 @@ class LoadFlowResult {
     required this.qSlack,
     required this.pLoss,
     required this.qLoss,
+    required this.pInjection,
+    required this.qInjection,
   });
 }

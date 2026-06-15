@@ -95,6 +95,21 @@ class ResultsFormatter {
       '${result.qLoss.toStringAsFixed(4)} p.u.',
     );
     lines.add('');
+
+    lines.add('');
+    lines.add('Bus Power Injections (Calculated):');
+    lines.add('');
+
+    for (int i = 0;
+        i < result.pInjection.length;
+        i++) {
+      lines.add(
+        '  Bus ${i + 1}: '
+        'P = ${result.pInjection[i].toStringAsFixed(4)} p.u., Q = ${result.qInjection[i].toStringAsFixed(4)} p.u.',
+      );
+    }
+
+    lines.add('');
     lines.add('=========================================');
 
     return lines;
@@ -107,9 +122,7 @@ class ResultsFormatter {
 
     lines.add(
         '=========================================');
-    lines.add('');
-    lines.add('LOAD FLOW VALIDATION FAILED');
-    lines.add('');
+    lines.add('Load Flow Validation Failed');
     lines.add(
         '=========================================');
     lines.add('');

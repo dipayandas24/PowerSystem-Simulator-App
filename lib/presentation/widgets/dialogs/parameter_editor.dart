@@ -4,6 +4,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../domain/entities/power_component.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/ui_state_provider.dart';
+import '../../providers/output_provider.dart';
+
+import '../../../presentation/providers/contingency_provider.dart';
+import '../../../simulation/contingency_analyzer.dart';
+import '../../../simulation/contingency_formatter.dart';
 
 class ParameterEditor extends ConsumerStatefulWidget {
   final PowerComponent component;
@@ -149,10 +154,50 @@ class _ParameterEditorState extends ConsumerState<ParameterEditor> {
           ),
           TextButton(
             onPressed: () {
-              ref.read(appStateProvider.notifier).removeComponentById(widget.component.id);
-              ref.read(uiStateProvider.notifier).updateStatus(
+              final contingencyMode =
+                  ref.read(contingencyModeProvider);
+
+              if (contingencyMode) {
+                final appState =
+                    ref.read(appStateProvider);
+
+                final result =
+                    ContingencyAnalyzer.analyze(
+                  outagedComponent:
+                      widget.component,
+                  components:
+                      appState.components,
+                  connections:
+                      appState.connections,
+                );
+
+                final output =
+                    ref.read(outputProvider.notifier);
+
+                output.clear();
+
+                output.addAll(
+                  ContingencyFormatter.format(
+                    result,
+                  ),
+                );
+
+                if (!ref.read(uiStateProvider).outputPaneOpen) {
+                  ref.read(uiStateProvider.notifier)
+                      .toggleOutputPane();
+                }
+              }
+
+              ref.read(appStateProvider.notifier)
+                  .removeComponentById(
+                widget.component.id,
+              );
+
+              ref.read(uiStateProvider.notifier)
+                  .updateStatus(
                 'Deleted ${widget.component.displayName}',
               );
+
               Navigator.pop(context);
               widget.onClose();
             },
