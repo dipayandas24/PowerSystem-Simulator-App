@@ -12,6 +12,7 @@ import '../../../data/repositories/layout_repository.dart';
 import '../../providers/output_provider.dart';
 import '../../../simulation/results_formatter.dart';
 import '../../widgets/dialogs/load_layout_dialog.dart';
+import '../../pages/developers_info_page.dart';
 
 class LeftDrawerWidget extends ConsumerWidget {
   const LeftDrawerWidget({Key? key}) : super(key: key);
@@ -450,9 +451,14 @@ class LeftDrawerWidget extends ConsumerWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    ref.read(uiStateProvider.notifier).toggleLeftDrawer();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DevelopersInfoPage(),
+                      ),
+                    );
                   },
-                  child: const Text('⟲ Close'),
+                  child: const Text('Developers Info'),
                 ),
               ),
             ),

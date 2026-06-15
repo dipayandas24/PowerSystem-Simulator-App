@@ -10,7 +10,7 @@ class AppConstants {
 
   // UI Dimensions
   static const double drawerWidth = 180.0;
-  static const double outputPaneHeight = 280.0;
+  static const double outputPaneHeight = 480.0;
   static const int topBarHeight = 50;
   static const int bottomStatusHeight = 50;
 
