@@ -1,5 +1,6 @@
 class Bus {
   final int id;
+  final String name;
 
   final double voltage;
   final double angle;
@@ -13,6 +14,7 @@ class Bus {
 
   const Bus({
     required this.id,
+    required this.name,
     required this.voltage,
     required this.angle,
     required this.p,

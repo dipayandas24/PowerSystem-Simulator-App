@@ -345,39 +345,68 @@ class LeftDrawerWidget extends ConsumerWidget {
                           branches: branches,
                         ).build();
 
-                        print('BUSES: $buses');
-                        print('BRANCHES: $branches');
+                        final output =
+                            ref.read(outputProvider.notifier);
 
-                        print('BUS COUNT: ${network.busCount}');
-                        print('V: ${network.voltage}');
-                        print('THETA: ${network.theta}');
-                        print('P: ${network.activePower}');
-                        print('Q: ${network.reactivePower}');
-                        print('SLACK: ${network.slackBuses}');
-                        print('PV: ${network.pvBuses}');
-                        print('PQ: ${network.pqBuses}');
+                        output.clear();
 
-                        print('YBUS:');
+                        output.addAll(
+                          ResultsFormatter.formatSimulationData(
+                            buses: buses,
+                            branches: branches,
+                            network: network,
+                            yBus: yBus,
+                          ),
+                        );
 
-                        for (final row in yBus) {
-                          print(row);
+                        if (!ref.read(uiStateProvider).outputPaneOpen) {
+                          ref
+                              .read(uiStateProvider.notifier)
+                              .toggleOutputPane();
                         }
                       },
                     ),
                     _MenuButton(
                       label: 'Phasor',
                       icon: Icons.multiline_chart_rounded,
-                      onPressed: () {},
+                      onPressed: () {
+                        _showFeatureDialog(
+                          context,
+                          title: 'Phasor Visualization',
+                          icon: Icons.multiline_chart_rounded,
+                          message:
+                              'This feature will be live soon.\n\nInteractive phasor diagrams and visualization tools are currently under development.',
+                        );
+                      },
                     ),
                     _MenuButton(
                       label: 'LVRT',
                       icon: Icons.electric_bolt_rounded,
-                      onPressed: () {},
+                      onPressed: () {
+                        _showFeatureDialog(
+                          context,
+                          title: 'LVRT Analysis',
+                          icon: Icons.electric_bolt_rounded,
+                          message:
+                              'This feature will be live soon.\n\nLow Voltage Ride Through (LVRT) analysis capabilities are currently under development.',
+                        );
+                      },
                     ),
                     _MenuButton(
                       label: 'Info',
                       icon: Icons.info_outline_rounded,
-                      onPressed: () {},
+                      onPressed: () {
+                        _showFeatureDialog(
+                          context,
+                          title: 'Vidyutik Urja Prabaha',
+                          icon: Icons.info_outline_rounded,
+                          message:
+                              'Version 1.1.2\n\n'
+                              'An Indigenous Application for Power System Analysis\n\n'
+                              'For more details, visit:\n'
+                              'www.pravahasim.co.in',
+                        );
+                      },
                     ),
 
                     const SizedBox(height: 16),
@@ -531,6 +560,89 @@ class LeftDrawerWidget extends ConsumerWidget {
     ref
         .read(uiStateProvider.notifier)
         .updateStatus('Added ${component.displayName}');
+  }
+
+  void _showFeatureDialog(
+    BuildContext context, {
+    required String title,
+    required String message,
+    IconData icon = Icons.construction_rounded,
+  }) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.secondaryColor
+                        .withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 40,
+                    color: AppTheme.secondaryColor,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(
+                        color: AppTheme.primaryColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+
+                const SizedBox(height: 18),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.secondaryColor
+                        .withOpacity(0.02),
+                    borderRadius:
+                        BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppTheme.secondaryColor
+                          .withOpacity(0.25),
+                    ),
+                  ),
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(
+                          color:
+                              AppTheme.primaryColor,
+                          height: 1.6,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

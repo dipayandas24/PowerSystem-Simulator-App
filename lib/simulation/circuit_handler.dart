@@ -143,6 +143,7 @@
         buses.add(
           Bus(
             id: i,
+            name: busBar.displayName,
             voltage: voltage,
             angle: angle,
             p: p,
