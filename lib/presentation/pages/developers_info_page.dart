@@ -87,12 +87,12 @@ class DevelopersInfoPage extends StatelessWidget {
 
           const _DeveloperCard(
             name: 'Dipayan Das',
-            designation: 'B.Tech EE \'26, NIT Durgapur',
+            designation: 'BTech EE \'26, NIT Durgapur',
             email: 'dipayan0320@gmail.com',
             linkedin: 'https://www.linkedin.com/in/dipayan-das-6a7b4b265/',
             github: 'https://www.github.com/dipayandas24',
             description:
-                'Dipayan Das is a B.Tech.  in Electrical Engineering (2026) at NIT Durgapur and the developer of the Android application of "Vidyutik Urja Prabaha," with its application architecture.  This work significantly bridges circuital engineering into an offline, ready-to-use mobile application. He is also proficient in open-source development, web/app development, blockchain technology, and DevOps.',
+                'Dipayan Das is a B.Tech. in Electrical Engineering (2026) at NIT Durgapur and the developer of the Android application of "Vidyutik Urja Prabaha," with its application architecture. This work significantly bridges circuital engineering into an offline, ready-to-use mobile application. He is also proficient in open-source development, web/app development, blockchain technology, and DevOps.',
           ),
 
           const SizedBox(height: 24),
