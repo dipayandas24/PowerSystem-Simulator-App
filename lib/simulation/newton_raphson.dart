@@ -46,10 +46,10 @@ class NewtonRaphson {
         );
       }
 
-      print(
-        'ITER $iteration '
-        'MAX MISMATCH = $maxMismatch',
-      );
+      // print(
+      //   'ITER $iteration '
+      //   'MAX MISMATCH = $maxMismatch',
+      // );
 
       if (maxMismatch < tolerance) {
         converged = true;

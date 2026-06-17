@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_theme.dart';
-// import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-// import 'package:url_launcher/url_launcher.dart';
 
 class DevelopersInfoPage extends StatelessWidget {
   const DevelopersInfoPage({super.key});
@@ -23,10 +23,7 @@ class DevelopersInfoPage extends StatelessWidget {
             child: RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                 children: [
@@ -92,8 +89,10 @@ class DevelopersInfoPage extends StatelessWidget {
             name: 'Dipayan Das',
             designation: 'B.Tech EE \'26, NIT Durgapur',
             email: 'dipayan0320@gmail.com',
+            linkedin: 'https://www.linkedin.com/in/dipayan-das-6a7b4b265/',
+            github: 'https://www.github.com/dipayandas24',
             description:
-                'Responsible for application architecture, simulation engine integration and software development.',
+                'Dipayan Das is a B.Tech.  in Electrical Engineering (2026) at NIT Durgapur and the developer of the Android application of "Vidyutik Urja Prabaha," with its application architecture.  This work significantly bridges circuital engineering into an offline, ready-to-use mobile application. He is also proficient in open-source development, web/app development, blockchain technology, and DevOps.',
           ),
 
           const SizedBox(height: 24),
@@ -105,27 +104,31 @@ class DevelopersInfoPage extends StatelessWidget {
           const SizedBox(height: 12),
 
           const _DeveloperCard(
-            name: 'Developer Two',
-            designation: 'Power Systems Engineer',
-            email: 'developer2@example.com',
+            name: 'Soumyadip Pal',
+            designation: 'MTech EE Power Systems \'26, NIT Durgapur',
+            email: 'sid2002.ee.ps@gmail.com',
+            linkedin: '',
+            github: 'https://github.com/SoumyadipPal26',
             description:
-                'Responsible for load flow studies, fault analysis, contingency analysis and validation workflows.',
+                'Soumyadip Pal is an M.Tech. student in Electrical Engineering (Power Systems) at NIT Durgapur, with a B.Tech. from Asansol Engineering College (2024). With strong expertise in electrical engineering concepts, circuit design, and programming, he is the developer of the desktop version of "Vidyutik Urja Prabaha," a software designed to serve academia and industries in the power systems domain.',
           ),
 
           const SizedBox(height: 28),
 
           const _SectionTitle(
-            title: 'Project Mentor',
+            title: 'Project Lead',
           ),
 
           const SizedBox(height: 12),
 
           const _DeveloperCard(
-            name: 'Developer Three',
-            designation: 'Faculty Mentor',
-            email: 'mentor@example.com',
+            name: 'Dr. Santanu Paul',
+            designation: 'PhD, Assistant Professor, Dept of EE, NIT Durgapur',
+            email: 'pravahasim@gmail.com',
+            linkedin: '',
+            github: '',
             description:
-                'Provided technical guidance, domain expertise and continuous mentorship throughout the project lifecycle.',
+                'Dr. Santanu Paul is an Assistant Professor in the Department of Electrical Engineering at NIT Durgapur, specializing in RE-integrated power system analysis and operation. He holds a Ph.D. from IIT Bombay (2020) and is the main ideator of "Vidyutik Urja Prabaha," an indigenous, cost-effective power system simulation software designed for stakeholders in the power sector.',
           ),
 
           const SizedBox(height: 24),
@@ -153,9 +156,7 @@ class _SectionTitle extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             title,
             style: TextStyle(
@@ -180,14 +181,32 @@ class _DeveloperCard extends StatelessWidget {
   final String name;
   final String designation;
   final String email;
+  final String linkedin;
+  final String github;
   final String description;
 
   const _DeveloperCard({
     required this.name,
     required this.designation,
     required this.email,
+    required this.linkedin,
+    required this.github,
     required this.description,
   });
+
+  Future<void> _launchURL(String url) async {
+    try {
+      final Uri uri = Uri.parse(url);
+      if (!await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      )) {
+        debugPrint('Could not launch $url');
+      }
+    } catch (e) {
+      debugPrint('Error launching URL: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -197,16 +216,13 @@ class _DeveloperCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: AppTheme.secondaryColor.withOpacity(
-            0.25,
-          ),
+          color: AppTheme.secondaryColor.withOpacity(0.25),
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               name,
@@ -216,9 +232,7 @@ class _DeveloperCard extends StatelessWidget {
                 color: AppTheme.primaryColor,
               ),
             ),
-
             const SizedBox(height: 4),
-
             Text(
               designation,
               style: TextStyle(
@@ -227,9 +241,7 @@ class _DeveloperCard extends StatelessWidget {
                 fontSize: 13,
               ),
             ),
-
             const SizedBox(height: 14),
-
             Text(
               description,
               style: TextStyle(
@@ -238,56 +250,61 @@ class _DeveloperCard extends StatelessWidget {
                 color: AppTheme.primaryColor,
               ),
             ),
-
             const SizedBox(height: 18),
-
-            Row(
-              children: [
-                Icon(
-                  Icons.email_outlined,
-                  size: 18,
-                  color: AppTheme.secondaryColor,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    email,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.secondaryColor,
+            // Email with mailto
+            GestureDetector(
+              onTap: () => _launchURL('mailto:$email'),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.email_outlined,
+                    size: 18,
+                    color: AppTheme.secondaryColor,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      email,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.secondaryColor,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-
-            const SizedBox(height: 16),
-
+            const SizedBox(height: 18),
+            // Social Links
             Row(
               children: [
-                IconButton(
-                  tooltip: 'LinkedIn',
-                  onPressed: () {
-                    // TODO
-                  },
-                  icon: Icon(
-                    Icons.business,
-                    color:
-                        AppTheme.secondaryColor,
+                // LinkedIn - Show only if not empty
+                if (linkedin.isNotEmpty)
+                  Tooltip(
+                    message: 'LinkedIn',
+                    child: IconButton(
+                      onPressed: () => _launchURL(linkedin),
+                      icon: FaIcon(
+                        FontAwesomeIcons.linkedin,
+                        color: AppTheme.secondaryColor,
+                        size: 20,
+                      ),
+                    ),
                   ),
-                ),
-
-                IconButton(
-                  tooltip: 'GitHub',
-                  onPressed: () {
-                    // TODO
-                  },
-                  icon: Icon(
-                    Icons.code,
-                    color:
-                        AppTheme.secondaryColor,
+                // GitHub - Show only if not empty
+                if (github.isNotEmpty)
+                  Tooltip(
+                    message: 'GitHub',
+                    child: IconButton(
+                      onPressed: () => _launchURL(github),
+                      icon: FaIcon(
+                        FontAwesomeIcons.github,
+                        color: AppTheme.secondaryColor,
+                        size: 20,
+                      ),
+                    ),
                   ),
-                ),
               ],
             ),
           ],
